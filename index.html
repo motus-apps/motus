@@ -1160,6 +1160,8 @@ html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pg-gap,html[data-theme=
 .ex-collist{max-height:none;overflow:visible}
 .pd.half{background-image:linear-gradient(90deg,var(--ac) 0 50%,transparent 50%)!important}
 .pd.half.fut,.pd.half.off{background-color:rgba(127,127,127,.18)}
+.absb,.mabs{color:color-mix(in srgb,var(--ac) 72%,#0b1a2a)}
+html[data-theme=dark] .absb,html[data-theme=dark] .mabs{color:color-mix(in srgb,var(--ac) 80%,#fff)}
 </style>
 </head>
 <body>
@@ -1769,7 +1771,7 @@ function presYear(){
   return `<div class="card presyr"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b style="font-size:15px">${tr('Anwesenheit','Attendance')}</b><div class="yrnav"><button data-a="pres-yr" data-v="-1" title="${y-1}">${I.chev(-1)}</button><span>${y}</span><button data-a="pres-yr" data-v="1" title="${y+1}">${I.chev(1)}</button>${presYearOff?`<button class="yrnow" data-a="pres-yr0">${tr('Heute','Today')}</button>`:''}</div></div>
   <div class="ystats"><div><b>${daysP}</b><span>${tr('Tage anwesend','days present')}</span></div><div><b>${fmtShort(totP)}</b><span>${tr('Anwesenheit','attendance')}</span></div><div><b>${daysP?fmtShort(totP/daysP):'–'}</b><span>${tr('⌀ pro Tag','⌀ per day')}</span></div><div><b>${totP?Math.round(totB/totP*100)+' %':'–'}</b><span>${tr('zugeordnet','assigned')}</span></div></div>
   <div class="pmatrix"><div class="pwd">${W.map((w,i)=>`<span>${i%2===0?w:''}</span>`).join('')}</div><div class="pscroll"><div class="pmonths">${months.map(m=>`<span style="left:${m.c*15}px">${new Date(y,m.m,1).toLocaleDateString(LOC(),{month:'short'}).replace('.','')}</span>`).join('')}</div><div class="pgrid">${cols}</div></div></div>
-  <div class="pleg"><span><i class="pd on full"></i>${tr('anwesend, zugeordnet','present, assigned')}</span><span><i class="pd on"></i>${tr('anwesend, Lücken','present, gaps')}</span><span><i class="pd off"></i>${tr('leer','empty')}</span><span><i class="pd we"></i>${holOn()?tr('Wochenende & Feiertag','weekend & holiday'):tr('Wochenende','weekend')}</span><span><i class="pd abs" style="--ac:#4a8fd8"></i>${tr('abwesend','absent')}</span></div>
+  <div class="pleg"><span><i class="pd on full"></i>${tr('anwesend, zugeordnet','present, assigned')}</span><span><i class="pd on"></i>${tr('anwesend, Lücken','present, gaps')}</span><span><i class="pd off"></i>${tr('leer','empty')}</span><span><i class="pd we"></i>${holOn()?tr('Wochenende & Feiertag','weekend & holiday'):tr('Wochenende','weekend')}</span><span><i class="pd abs" style="--ac:#2f5fb3"></i>${tr('abwesend','absent')}</span></div>
   ${(()=>{const c=absYearSum(y);const ks=ABS.filter(t=>c[t[0]]);return ks.length?`<div class="abs-sum">${ks.map(t=>`<span style="--ac:${t[3]}"><i></i>${tr(t[1],t[2])} <b>${String(c[t[0]]).replace('.',',')}</b> ${c[t[0]]===1?tr('Tag','day'):tr('Tage','days')} · ${fmtShort(c['_h_'+t[0]]*3600)}</span>`).join('')}</div>`:'';})()}
   ${presLog()}</div>`;
 }
@@ -1877,7 +1879,7 @@ function exDownload(){const e=EX;const d=exApply(e.kind==='pres'?exPresRows(e.fr
   toast(tr('Export erstellt','Export created'));}
 
 // ================= Abwesenheit =================
-const ABS=[['urlaub','Urlaub','Vacation','#4a8fd8'],['krank','Krank','Sick','#d9645a'],['sonder','Sonderurlaub','Special leave','#9a6fd6'],['za','Zeitausgleich','Time off in lieu','#d4609c'],['fortb','Fortbildung','Training','#e0973a'],['sonst','Sonstiges','Other','#8a94a0']];
+const ABS=[['urlaub','Urlaub','Vacation','#2f5fb3'],['krank','Krank','Sick','#d9645a'],['sonder','Sonderurlaub','Special leave','#9a6fd6'],['za','Zeitausgleich','Time off in lieu','#6ec3ea'],['fortb','Fortbildung','Training','#e0973a'],['sonst','Sonstiges','Other','#8a94a0']];
 const absT=t=>ABS.find(a=>a[0]===t)||ABS[ABS.length-1];
 const absName=t=>{const a=absT(t);return tr(a[1],a[2]);};
 function absH(a){return a?(a.h!=null?a.h:(a.half?4:8)):0;}
