@@ -1120,6 +1120,15 @@ html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pg-gap,html[data-theme=
 .nc-body .nrich h1,.nc-body .nrich h2,.nc-body .nrich h3{margin:0 0 4px}
 .nc-body .nrich hr{margin:6px 0}
 @media (max-width:640px){.ngrid{grid-template-columns:1fr 1fr;gap:10px}.ncard{height:160px}}
+.sr-row{align-items:center;cursor:pointer}
+.sr-row .sr-k{margin-left:auto}
+.sr-acts{display:inline-flex;gap:4px;flex:none}
+.sr-act{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted);background:transparent}
+.sr-act svg{width:15px;height:15px}
+.sr-act:hover{color:var(--text);border-color:var(--gold)}
+.sr-act.on{color:var(--text);background:rgba(212,160,23,.14);border-color:rgba(212,160,23,.5)}
+@media (max-width:560px){.sr-act span{display:none}.sr-act{padding:0 7px}.sr-row{flex-wrap:wrap}.sr-row .sr-k{order:3;margin-left:22px}.sr-acts{margin-left:auto}}
+@media (max-width:560px){.sr-row .sr-t{flex:1 1 0;min-width:0}.sr-row .sr-acts{order:2;margin-left:0}.sr-row .sr-k{order:3;flex-basis:100%;margin-left:20px;text-align:left}}
 </style>
 </head>
 <body>
@@ -1590,7 +1599,7 @@ function renderSearch(){const el=$('#search');if(!el)return;const terms=srNorm(S
   let h='';
   if(goals.length)h+=`<div class="sr-grp">${tr('Ziele & Projekte','Goals & projects')}</div>`+goals.map(g=>{const snip=!srNorm(g.name).includes(terms[0])?srSnippet([g.why,notePlain(g.notes)].join(' · '),terms,raw):(g.why?esc(g.why):'');return `<button class="sr-row" data-a="sr-goal" data-g="${g.id}"><span class="dot" style="background:${g.color}"></span><span class="sr-t">${g.ref?`<span class="refl">${hl(g.ref,raw)}</span>`:''}<b>${hl(g.name,raw)}</b>${snip?`<span class="sr-s">${snip}</span>`:''}</span><span class="sr-k">${isProj(g)?tr('Projekt','Project'):tr('Ziel','Goal')}${g.archived?' · '+tr('archiviert','archived'):''}</span></button>`;}).join('');
   if(tasks.length)h+=`<div class="sr-grp">${tr('Aufgaben','Tasks')}</div>`+tasks.map(t=>{const g=goal(t.goalId)||NONE();const inT=terms.every(q=>srNorm(t.title).includes(q));const snip=inT?'':srSnippet(notePlain(t.notes)+' '+(t.tags||[]).map(x=>'#'+x).join(' ')+' '+S.sessions.filter(x=>x.t===t.id&&x.note).map(x=>x.note).join(' · '),terms,raw);const st=t.done?'✓ '+(t.doneOn?dayLabel(t.doneOn):''):t.ongoing?'↻ '+tr('laufend','ongoing'):t.rec?ICO_REP+' '+esc(recLabel(t)):t.date?dayLabel(t.date<todayKey()?todayKey():t.date):tr('Ablage','Backlog');
-    return `<button class="sr-row ${t.done?'done':''}" data-a="sr-task" data-t="${t.id}"><span class="dot" style="background:${g.color}"></span><span class="sr-t">${t.ref?`<span class="refl">${hl(t.ref,raw)}</span>`:''}<b>${prioMark(t)}${hl(titleText(t),raw)}</b>${snip?`<span class="sr-s">${snip}</span>`:''}<span class="sr-m">${esc(g.name)}</span></span><span class="sr-k">${st}</span></button>`;}).join('');
+    return `<div class="sr-row ${t.done?'done':''}" role="button" tabindex="0" data-a="sr-task" data-t="${t.id}"><span class="dot" style="background:${g.color}"></span><span class="sr-t">${t.ref?`<span class="refl">${hl(t.ref,raw)}</span>`:''}<b>${prioMark(t)}${hl(titleText(t),raw)}</b>${snip?`<span class="sr-s">${snip}</span>`:''}<span class="sr-m">${esc(g.name)}</span></span><span class="sr-k">${st}</span>${srActs(t)}</div>`;}).join('');
   if(notes.length)h+=`<div class="sr-grp">${tr('Notizen','Notes')}</div>`+notes.map(n=>{const t=notePlain(n.html).replace(/\s+/g,' ').trim();return `<button class="sr-row" data-a="sr-note" data-n="${n.id}"><span class="dot" style="background:${ncol(n.color)[1]};box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)"></span><span class="sr-t"><span class="sr-s" style="margin:0">${srSnippet(t,terms,raw)}</span></span><span class="sr-k">${n.arch?tr('Archiv','Archive'):tr('Zettel','Note')}</span></button>`;}).join('');
   res.innerHTML=h||`<div class="small sr-empty">${tr('Nichts gefunden.','Nothing found.')}</div>`;}
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-sr]')){SQ.q=e.target.value;renderSearch();}});
@@ -2092,6 +2101,9 @@ function focusTake(id,curId){
 
 
 
+
+function srActs(t){if(t.done||t.ongoing)return '<span class="sr-acts"></span>';const tk=todayKey();const isT=t.date&&t.date<=tk,isA=!t.date;
+  return `<span class="sr-acts"><button class="sr-act ${isT?'on':''}" data-a="sr-today" data-t="${t.id}" title="${tr('Auf heute legen','Move to today')}" aria-label="${tr('Auf heute legen','Move to today')}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg><span>${tr('Heute','Today')}</span></button><button class="sr-act ${isA?'on':''}" data-a="sr-abl" data-t="${t.id}" title="${tr('In die Ablage','To backlog')}" aria-label="${tr('In die Ablage','To backlog')}">${I.box()}<span>${tr('Ablage','Backlog')}</span></button></span>`;}
 function taskLast(t){let a=Math.max(t.upd||0,t.doneAt||0),how=a===(t.doneAt||0)&&t.doneAt?'done':'edit';
   for(const x of S.sessions)if(x.t===t.id&&x.e>a){a=x.e;how='work';}
   if(S.running&&S.running.taskId===t.id){a=Date.now();how='run';}
@@ -2101,7 +2113,7 @@ function relAgo(ms){const d=(Date.now()-ms)/1000;if(d<60)return tr('gerade eben'
 function srRecent(){const L=S.tasks.map(t=>({t,l:taskLast(t)})).filter(x=>x.l.at).sort((a,b)=>b.l.at-a.l.at).slice(0,8);
   if(!L.length)return `<div class="small sr-empty">${tr('Tippe, um in allen Aufgaben, Notizen, Tags, Zielen und Projekten zu suchen.','Type to search all tasks, notes, tags, goals and projects.')}</div>`;
   const W={run:tr('läuft','running'),work:tr('gearbeitet','worked'),done:tr('erledigt','done'),edit:tr('bearbeitet','edited'),new:tr('angelegt','created')};
-  return `<div class="sr-grp">${tr('Zuletzt','Recent')}</div>`+L.map(({t,l})=>{const g=goal(t.goalId)||NONE();return `<button class="sr-row ${t.done?'done':''}" data-a="sr-task" data-t="${t.id}"><span class="dot" style="background:${g.color}"></span><span class="sr-t">${t.ref?`<span class="refl">${esc(t.ref)}</span>`:''}<b>${prioMark(t)}${esc(titleText(t))}</b><span class="sr-m">${esc(g.name)}</span></span><span class="sr-k">${W[l.how]} · ${relAgo(l.at)}</span></button>`;}).join('');}
+  return `<div class="sr-grp">${tr('Zuletzt','Recent')}</div>`+L.map(({t,l})=>{const g=goal(t.goalId)||NONE();return `<div class="sr-row ${t.done?'done':''}" role="button" tabindex="0" data-a="sr-task" data-t="${t.id}"><span class="dot" style="background:${g.color}"></span><span class="sr-t">${t.ref?`<span class="refl">${esc(t.ref)}</span>`:''}<b>${prioMark(t)}${esc(titleText(t))}</b><span class="sr-m">${esc(g.name)}</span></span><span class="sr-k">${W[l.how]} · ${relAgo(l.at)}</span>${srActs(t)}</div>`;}).join('');}
 
 // ================= Zen-Modus =================
 let zenOn=false,zenNotes=false,zenLock=null,zenHideT=null;
@@ -2926,7 +2938,9 @@ Object.assign(EXTRA_ACTIONS,{
   'ned'(el){nedCmd(el);},
   'ck-toggle'(el){ckToggle(el.dataset.k,+el.dataset.i);},
 });
-Object.assign(EXTRA_ACTIONS,{'abs-add'(el){absModal(el.dataset.v||todayKey());},'abs-edit'(el){absModal(el.dataset.v,true);},
+Object.assign(EXTRA_ACTIONS,{'sr-today'(el){const t=S.tasks.find(x=>x.id===el.dataset.t);if(!t)return;const tk=todayKey();t.date=tk;t.order=nextOrder(tk);t.upd=Date.now();save();render();renderSearch();toast(tr('Für heute eingeplant','Planned for today'));},
+  'sr-abl'(el){const t=S.tasks.find(x=>x.id===el.dataset.t);if(!t)return;if(S.running&&S.running.taskId===t.id)stopTimer(true);t.date=null;t.order=nextOrder(null);t.upd=Date.now();save();render();renderSearch();toast(tr('In die Ablage gelegt','Moved to backlog'));},
+  'abs-add'(el){absModal(el.dataset.v||todayKey());},'abs-edit'(el){absModal(el.dataset.v,true);},
   'abs-half'(el){absReadForm();const hv=el.dataset.v==='1';if(hv!==AE.half){AE.half=hv;AE.hours=hv?4:8;}absRender();},'abs-type'(el){absReadForm();AE.type=el.dataset.v;absRender();},
   'abs-save'(){absReadForm();const a=AE;S.meta.lastAbs=a.type;const days=a.edit?[a.from]:absDays(a.from,a.to);S.absent=(S.absent||[]).filter(x=>!days.includes(x.d));days.forEach(d=>{const o={d,type:a.type,h:a.hours};if(a.half)o.half=1;if(a.note.trim())o.note=a.note.trim().slice(0,120);S.absent.push(o);});S.absent.sort((x,y)=>x.d<y.d?-1:1);save();AE=null;closeModal();render();toast(a.edit?tr('Gespeichert','Saved'):tr(`${days.length} ${days.length===1?'Tag':'Tage'} eingetragen`,`${days.length} day(s) added`));},
   'abs-del'(el){S.absent=(S.absent||[]).filter(x=>x.d!==el.dataset.v);save();AE=null;closeModal();render();toast(tr('Abwesenheit gelöscht','Absence deleted'));},
