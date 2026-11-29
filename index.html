@@ -1129,6 +1129,13 @@ html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pg-gap,html[data-theme=
 .sr-act.on{color:var(--text);background:rgba(212,160,23,.14);border-color:rgba(212,160,23,.5)}
 @media (max-width:560px){.sr-act span{display:none}.sr-act{padding:0 7px}.sr-row{flex-wrap:wrap}.sr-row .sr-k{order:3;margin-left:22px}.sr-acts{margin-left:auto}}
 @media (max-width:560px){.sr-row .sr-t{flex:1 1 0;min-width:0}.sr-row .sr-acts{order:2;margin-left:0}.sr-row .sr-k{order:3;flex-basis:100%;margin-left:20px;text-align:left}}
+.exbtn{vertical-align:middle;margin-left:8px;font-size:12.5px}
+.modal.ex-m{max-width:480px}
+.ex-kind{margin-bottom:6px}.ex-desc{margin:4px 0 6px;line-height:1.45}
+.ex-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ex-presets .pchip.on{background:rgba(212,160,23,.18);border-color:rgba(212,160,23,.55);color:var(--text)}
+.ex-sum{margin:14px 0 6px;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.08);font-size:14px}
+.ex-warn{margin-top:4px;color:#b07a10}
 </style>
 </head>
 <body>
@@ -1750,9 +1757,9 @@ function presLog(){const tk=todayKey();
     ${(()=>{const ab=absOn(k);return ab?`<button class="absrow" data-a="abs-edit" data-v="${k}" style="--ac:${absT(ab.type)[3]}"><i></i><b>${esc(absName(ab.type))}${ab.half?' ½':''}</b><span class="small">${fmtShort(absH(ab)*3600)}</span>${ab.note?`<span class="small">${esc(ab.note)}</span>`:''}<span class="sp"></span><span class="small">${tr('bearbeiten','edit')}</span></button>`:'';})()}${p>=60?`<div class="small" style="margin:-4px 0 6px">${tr('gebucht','booked')} ${fmtShort(b)} ${tr('von','of')} ${fmtShort(p)}</div>`:''}${presTimeline(k)}<div class="plist2">${presRows(k)||`<div class="small" style="padding:6px 2px">${tr('Keine Anwesenheit an diesem Tag.','No attendance on this day.')}</div>`}</div><div class="row" style="gap:6px;margin:8px 0 4px;flex-wrap:wrap">${k<=tk?`<button class="pchip add" data-a="pres-add" data-v="${k}">+ ${tr('Arbeitseinheit hinzufügen','Add work unit')}</button>`:''}${absOn(k)?'':`<button class="pchip" data-a="abs-add" data-v="${k}">+ ${tr('Abwesenheit','Absence')}</button>`}</div></div></div>`;}
   const y=new Date(Date.now()-DS()).getFullYear()+presYearOff;const endK=y<new Date().getFullYear()?y+'-12-31':tk;
   const days=[];let k=endK;for(let i=0;i<400&&days.length<presLogN&&k.startsWith(String(y));i++){if(presOn(k)>=60||absOn(k))days.push(k);k=shiftKey(k,-1);}
-  if(!days.length)return `<div class="plog" id="plog"><div class="plog-h"><b>${tr('Zeiten','Times')}</b><button class="pchip" data-a="pres-import">${tr('Import','Import')}</button><button class="pchip" data-a="abs-add" data-v="${tk}">+ ${tr('Abwesenheit','Absence')}</button><button class="pchip add" data-a="pres-add" data-v="${tk}">+ ${tr('Arbeitseinheit hinzufügen','Add work unit')}</button></div><div class="small">${tr('In diesem Jahr noch keine Anwesenheit erfasst.','No attendance recorded this year.')}</div></div>`;
+  if(!days.length)return `<div class="plog" id="plog"><div class="plog-h"><b>${tr('Zeiten','Times')}</b><button class="pchip" data-a="pres-import">${tr('Import','Import')}</button><button class="pchip" data-a="export" data-v="pres">${tr('Export','Export')}</button><button class="pchip" data-a="abs-add" data-v="${tk}">+ ${tr('Abwesenheit','Absence')}</button><button class="pchip add" data-a="pres-add" data-v="${tk}">+ ${tr('Arbeitseinheit hinzufügen','Add work unit')}</button></div><div class="small">${tr('In diesem Jahr noch keine Anwesenheit erfasst.','No attendance recorded this year.')}</div></div>`;
   const more=(()=>{let k2=shiftKey(days[days.length-1],-1);for(let i=0;i<400&&k2.startsWith(String(y));i++){if(presOn(k2)>=60)return true;k2=shiftKey(k2,-1);}return false;})();
-  return `<div class="plog" id="plog"><div class="plog-h"><b>${tr('Zeiten','Times')}</b><span class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="pchip" data-a="pres-import">${tr('Import','Import')}</button><button class="pchip" data-a="abs-add" data-v="${tk}">+ ${tr('Abwesenheit','Absence')}</button><button class="pchip add" data-a="pres-add" data-v="${tk}">+ ${tr('Arbeitseinheit hinzufügen','Add work unit')}</button></span></div>${days.map(k=>{const p=presOn(k),b=allSecs(k),d=p-b;return `<details class="pday" ${k===tk?'open':''}><summary><span class="pday-d">${parseKey(k).toLocaleDateString(LOC(),Object.assign({weekday:'short',day:'2-digit',month:'2-digit'},parseKey(k).getFullYear()!==new Date().getFullYear()?{year:'2-digit'}:{}))}</span><span class="pday-r">${absBadge(absOn(k),1)}${p>=60?`<span class="small ${d>600?'pg-gap':d<-600?'pg-over':'pg-ok'}">${d>60?fmtShort(d)+' '+tr('offen','open'):d<-60?'+'+fmtShort(-d):'✓'}</span><b>${fmtDur(p)}</b>`:''}</span></summary>${presTimeline(k)}<div class="plist2">${presRows(k)}</div><button class="pchip add" data-a="pres-add" data-v="${k}" style="margin:6px 0 4px">+ ${tr('Eintrag','Entry')}</button></details>`;}).join('')}${more?`<button class="btn ghost sm" data-a="pres-more" style="margin-top:8px">${tr('Ältere anzeigen','Show older')}</button>`:''}</div>`;}
+  return `<div class="plog" id="plog"><div class="plog-h"><b>${tr('Zeiten','Times')}</b><span class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="pchip" data-a="pres-import">${tr('Import','Import')}</button><button class="pchip" data-a="export" data-v="pres">${tr('Export','Export')}</button><button class="pchip" data-a="abs-add" data-v="${tk}">+ ${tr('Abwesenheit','Absence')}</button><button class="pchip add" data-a="pres-add" data-v="${tk}">+ ${tr('Arbeitseinheit hinzufügen','Add work unit')}</button></span></div>${days.map(k=>{const p=presOn(k),b=allSecs(k),d=p-b;return `<details class="pday" ${k===tk?'open':''}><summary><span class="pday-d">${parseKey(k).toLocaleDateString(LOC(),Object.assign({weekday:'short',day:'2-digit',month:'2-digit'},parseKey(k).getFullYear()!==new Date().getFullYear()?{year:'2-digit'}:{}))}</span><span class="pday-r">${absBadge(absOn(k),1)}${p>=60?`<span class="small ${d>600?'pg-gap':d<-600?'pg-over':'pg-ok'}">${d>60?fmtShort(d)+' '+tr('offen','open'):d<-60?'+'+fmtShort(-d):'✓'}</span><b>${fmtDur(p)}</b>`:''}</span></summary>${presTimeline(k)}<div class="plist2">${presRows(k)}</div><button class="pchip add" data-a="pres-add" data-v="${k}" style="margin:6px 0 4px">+ ${tr('Eintrag','Entry')}</button></details>`;}).join('')}${more?`<button class="btn ghost sm" data-a="pres-more" style="margin-top:8px">${tr('Ältere anzeigen','Show older')}</button>`:''}</div>`;}
 function presDay(k){const iv=presOfDay(k),p=presOn(k),b=allSecs(k),d=p-b;
   modal(`<h3>${parseKey(k).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})}</h3>
   <div class="ystats" style="grid-template-columns:repeat(3,1fr)"><div><b>${fmtShort(p)}</b><span>${tr('anwesend','present')}</span></div><div><b>${fmtShort(b)}</b><span>${tr('gebucht','booked')}</span></div><div><b class="${d>600?'pg-gap':d<-600?'pg-over':'pg-ok'}">${d>60?fmtShort(d):d<-60?'+'+fmtShort(-d):'✓'}</b><span>${d<-60?tr('mehr gebucht','over-booked'):tr('nicht zugeordnet','unassigned')}</span></div></div>
@@ -1761,6 +1768,68 @@ function presDay(k){const iv=presOfDay(k),p=presOn(k),b=allSecs(k),d=p-b;
 
 
 
+
+
+// ================= Export =================
+let EX=null;
+function exRange(preset){const tk=todayKey(),d=parseKey(tk),y=d.getFullYear(),m=d.getMonth();const K=x=>dkey(x);
+  if(preset==='month')return [K(new Date(y,m,1)),tk];if(preset==='lastmonth')return [K(new Date(y,m-1,1)),K(new Date(y,m,0))];
+  if(preset==='week'){const w=weekOf(0);return [dkey(w[0]),tk];}if(preset==='lastweek'){const w=weekOf(-1);return [dkey(w[0]),dkey(w[6])];}
+  if(preset==='year')return [K(new Date(y,0,1)),tk];return [EX.from,EX.to];}
+function exportModal(kind){const r=exRangeInit();EX={kind:kind||'pres',preset:'month',from:r[0],to:r[1],mode:'detail'};exRender();}
+function exRangeInit(){const tk=todayKey(),d=parseKey(tk);return [dkey(new Date(d.getFullYear(),d.getMonth(),1)),tk];}
+function exRender(){const e=EX;if(e.preset!=='custom'){const r=exRange(e.preset);e.from=r[0];e.to=r[1];}
+  const data=e.kind==='pres'?exPresRows(e.from,e.to,e.mode):exWorkRows(e.from,e.to,e.mode);
+  const P=[['week',tr('Diese Woche','This week')],['lastweek',tr('Letzte Woche','Last week')],['month',tr('Dieser Monat','This month')],['lastmonth',tr('Letzter Monat','Last month')],['year',tr('Dieses Jahr','This year')],['custom',tr('Eigener Zeitraum','Custom')]];
+  modal(`<h3>${tr('Exportieren','Export')}</h3>
+  <div class="seg ex-kind"><button type="button" class="${e.kind==='pres'?'on':''}" data-a="ex-set" data-k="kind" data-v="pres">${tr('Anwesenheit','Attendance')}</button><button type="button" class="${e.kind==='work'?'on':''}" data-a="ex-set" data-k="kind" data-v="work">${tr('Arbeitszeiten','Work time')}</button></div>
+  <div class="small ex-desc">${e.kind==='pres'?tr('Kommen/Gehen-Zeiten pro Arbeitseinheit, inkl. Abwesenheiten (Urlaub, Krank …) mit Stunden.','Clock-in/out per work unit, incl. absences with hours.'):tr('Gebuchte Zeiten auf Aufgaben mit Projekt/Ziel, Projekt-Nr., Aufgabe, Aufgaben-Nr., Tags und Buchungsnotiz.','Time booked on tasks with project/goal, numbers, tags and booking note.')}</div>
+  <label>${tr('Zeitraum','Period')}</label><div class="ex-presets">${P.map(([k,l])=>`<button type="button" class="pchip ${e.preset===k?'on':''}" data-a="ex-set" data-k="preset" data-v="${k}">${l}</button>`).join('')}</div>
+  <div class="abs-range"><div><label>${tr('Von','From')}</label>${dateInput('data-ex-from',e.from)}</div><div><label>${tr('Bis','To')}</label>${dateInput('data-ex-to',e.to,{min:e.from})}</div></div>
+  <label>${tr('Detail','Detail')}</label><div class="seg"><button type="button" class="${e.mode==='detail'?'on':''}" data-a="ex-set" data-k="mode" data-v="detail">${tr('Einzelbuchungen','Single entries')}</button><button type="button" class="${e.mode==='day'?'on':''}" data-a="ex-set" data-k="mode" data-v="day">${tr('Tagessummen','Daily totals')}</button></div>
+  <div class="ex-sum"><b>${data.rows.length}</b> ${tr('Zeilen','rows')} · <b>${fmtShort(data.total)}</b>${e.kind==='pres'&&data.abs?` · ${tr('davon Abwesenheit','incl. absence')} ${fmtShort(data.abs)}`:''}${data.warn?`<div class="small ex-warn">${data.warn}</div>`:''}</div>
+  <div class="small">${tr('Datei: CSV (Semikolon, UTF-8) – öffnet direkt in Excel, Numbers oder Google Sheets.','File: CSV (semicolon, UTF-8) – opens in Excel, Numbers or Google Sheets.')}</div>
+  <div class="actions"><span class="sp"></span><button class="btn ghost" data-a="close">${tr('Abbrechen','Cancel')}</button><button class="btn" data-a="ex-go" ${data.rows.length?'':'disabled'}>⤓ ${tr('Exportieren','Export')}</button></div>`);
+  document.querySelector('#modal-root .modal').classList.add('ex-m');}
+document.addEventListener('change',e=>{if(!EX||!e.target.matches)return;if(e.target.matches('[data-ex-from]')&&e.target.value){EX.preset='custom';EX.from=e.target.value;if(EX.to<EX.from)EX.to=EX.from;exRender();}else if(e.target.matches('[data-ex-to]')&&e.target.value){EX.preset='custom';EX.to=e.target.value;exRender();}});
+const exDate=k=>{const d=parseKey(k);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();};
+const exTime=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+const exHM=sec=>{const m=Math.round(sec/60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');};
+const exDec=sec=>(Math.round(sec/36)/100).toFixed(2).replace('.',',');
+const exWd=k=>parseKey(k).toLocaleDateString('de-DE',{weekday:'short'}).replace('.','');
+function exKeys(a,b){const out=[];let k=a,g=0;while(k<=b&&g++<3700){out.push(k);k=shiftKey(k,1);}return out;}
+function exPresRows(a,b,mode){const now=Date.now();const rows=[];let total=0,abs=0;
+  const H=['Datum','Wochentag','KW','Art','Start','Ende','Dauer (h:mm)','Dauer (Std.)','Grund','Beschreibung'];
+  const HD=['Datum','Wochentag','KW','Erster Start','Letztes Ende','Anwesend (h:mm)','Anwesend (Std.)','Abwesenheit','Abwesenheit (Std.)','Gesamt (Std.)','Gebucht (Std.)','Einträge','Feiertag'];
+  for(const k of exKeys(a,b)){const ds=dayStartMs(k),de=dayStartMs(shiftKey(k,1));const items=presList().filter(x=>x.s<de&&(x.e||now)>ds).sort((x,y)=>x.s-y.s);const ab=absOn(k);const kw=isoKW(parseKey(k));
+    let dsum=0;items.forEach(x=>{const s0=Math.max(x.s,ds),e0=Math.min(x.e||now,de);const sec=Math.max(0,(e0-s0)/1000);dsum+=sec;if(mode==='detail')rows.push([exDate(k),exWd(k),kw,'Anwesenheit',exTime(s0),x.e?exTime(e0):'läuft',exHM(sec),exDec(sec),'',x.note||'']);});
+    const ah=ab?absH(ab)*3600:0;total+=dsum+ah;abs+=ah;
+    if(ab&&mode==='detail')rows.push([exDate(k),exWd(k),kw,'Abwesenheit','','',exHM(ah),exDec(ah),absName(ab.type)+(ab.half?' (halber Tag)':''),ab.note||'']);
+    if(mode==='day'&&(items.length||ab)){const booked=S.goals.reduce((x,g)=>x+secsOn(g.id,k),0);rows.push([exDate(k),exWd(k),kw,items.length?exTime(Math.max(items[0].s,ds)):'',items.length?(items[items.length-1].e?exTime(Math.min(items[items.length-1].e,de)):'läuft'):'',exHM(dsum),exDec(dsum),ab?absName(ab.type)+(ab.half?' (halber Tag)':''):'',exDec(ah),exDec(dsum+ah),exDec(booked),items.length,holidayName(k)||'']);}}
+  return {head:mode==='day'?HD:H,rows,total,abs};}
+function exWorkRows(a,b,mode){const now=Date.now();const rows=[];let total=0;const A=dayStartMs(a),B=dayStartMs(shiftKey(b,1));
+  const ses=S.sessions.filter(x=>x.s<B&&x.e>A).slice();if(S.running&&S.running.start<B)ses.push({g:S.running.goalId,t:S.running.taskId,s:S.running.start,e:now,note:S.running.note,run:1});
+  ses.sort((x,y)=>x.s-y.s);
+  const H=['Datum','Wochentag','KW','Start','Ende','Dauer (h:mm)','Dauer (Std.)','Projekt/Ziel','Art','Projekt-Nr.','Aufgabe','Aufgaben-Nr.','Tags','Buchungsnotiz','Erfasst'];
+  const HD=['Datum','Wochentag','KW','Projekt/Ziel','Projekt-Nr.','Aufgabe','Aufgaben-Nr.','Dauer (h:mm)','Dauer (Std.)','Buchungen'];
+  const perDay={};const covered={};
+  ses.forEach(x=>{const k=dayOf(x.s);const sec=x.dur?Math.max(0,(x.e-x.s)/1000):Math.max(0,(Math.min(x.e,B)-Math.max(x.s,A))/1000);const g=goal(x.g)||NONE();const t=x.t&&S.tasks.find(y=>y.id===x.t);
+    covered[k+'|'+x.g]=(covered[k+'|'+x.g]||0)+sec;total+=sec;
+    if(mode==='detail')rows.push([exDate(k),exWd(k),isoKW(parseKey(k)),x.dur?'':exTime(x.s),x.dur?'':(x.run?'läuft':exTime(x.e)),exHM(sec),exDec(sec),g.name,isProj(g)?'Projekt':g.id==='_none'?'':'Ziel',g.ref||'',t?titleText(t):'',t&&t.ref||'',t&&t.tags?t.tags.map(z=>'#'+z).join(' '):'',x.note||'',x.run?'läuft':x.man?(x.dur?'nachgetragen (Dauer)':'nachgetragen'):'Timer']);
+    else{const key=k+'|'+x.g+'|'+(x.t||'');const o=perDay[key]=perDay[key]||{k,g,t,sec:0,n:0};o.sec+=sec;o.n++;}});
+  // Tageswerte ohne Einzelbuchung (ältere Daten)
+  let gap=0;for(const k of exKeys(a,b)){for(const g of S.goals){const v=secsOn(g.id,k)-(covered[k+'|'+g.id]||0);if(v>=60){gap+=v;total+=v;
+    if(mode==='detail')rows.push([exDate(k),exWd(k),isoKW(parseKey(k)),'','',exHM(v),exDec(v),g.name,isProj(g)?'Projekt':g.id==='_none'?'':'Ziel',g.ref||'','','','','','Tagessumme ohne Einzelbuchung']);
+    else{const key=k+'|'+g.id+'|';const o=perDay[key]=perDay[key]||{k,g,t:null,sec:0,n:0};o.sec+=v;}}}}
+  if(mode==='day')Object.values(perDay).sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:x.g.name.localeCompare(y.g.name)).forEach(o=>rows.push([exDate(o.k),exWd(o.k),isoKW(parseKey(o.k)),o.g.name,o.g.ref||'',o.t?titleText(o.t):'',o.t&&o.t.ref||'',exHM(o.sec),exDec(o.sec),o.n]));
+  else rows.sort((x,y)=>{const p=z=>z[0].split('.').reverse().join('')+(z[3]||'99:99');return p(x)<p(y)?-1:1;});
+  return {head:mode==='day'?HD:H,rows,total,warn:gap?tr(`${fmtShort(gap)} stammen aus Tagessummen ohne Einzelbuchung (ältere Daten, Einzelbuchungen werden 180 Tage aufbewahrt).`,`${fmtShort(gap)} come from daily totals without single entries (older data).`):''};}
+function exDownload(){const e=EX;const d=e.kind==='pres'?exPresRows(e.from,e.to,e.mode):exWorkRows(e.from,e.to,e.mode);
+  const cell=v=>{const x=String(v==null?'':v);return /[;"\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;};
+  const csv='﻿'+[d.head].concat(d.rows).map(r=>r.map(cell).join(';')).join('\r\n');
+  const name=`motus-${e.kind==='pres'?'anwesenheit':'arbeitszeiten'}-${e.from}_bis_${e.to}${e.mode==='day'?'-tage':''}.csv`;
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(()=>{l.remove();URL.revokeObjectURL(u);},500);
+  toast(tr('Export erstellt','Export created'));}
 
 // ================= Abwesenheit =================
 const ABS=[['urlaub','Urlaub','Vacation','#4a8fd8'],['krank','Krank','Sick','#d9645a'],['sonder','Sonderurlaub','Special leave','#9a6fd6'],['za','Zeitausgleich','Time off in lieu','#2a9d8f'],['fortb','Fortbildung','Training','#e0973a'],['sonst','Sonstiges','Other','#8a94a0']];
@@ -2289,10 +2358,10 @@ function viewReview(){
   const doneT=S.tasks.filter(t=>t.done&&keys.includes(t.doneOn));
   const tgtSum=goals.filter(g=>!g.archived).reduce((a,g)=>a+(g.target||0),0)*3600;
   const diff=qW-qP;
-  let h=`<div class="pagehead"><h1>${tr('Rückblick','Review')}</h1><div class="navbtns"><span class="lbl">${revOff===0?tr('Diese Woche','This week'):revOff===-1?tr('Letzte Woche','Last week'):rangeLabel(days)}</span><button class="icon" data-a="rev" data-d="-1">${I.chev(-1)}</button><button class="btn ghost sm" data-a="rev" data-d="0">${tr('Aktuell','Current')}</button><button class="icon" data-a="rev" data-d="1">${I.chev(1)}</button></div></div>`;
+  let h=`<div class="pagehead"><h1>${tr('Rückblick','Review')} <button class="pchip exbtn" data-a="export" data-v="pres" title="${tr('Anwesenheit oder Arbeitszeiten exportieren','Export attendance or work time')}">⤓ ${tr('Export','Export')}</button></h1><div class="navbtns"><span class="lbl">${revOff===0?tr('Diese Woche','This week'):revOff===-1?tr('Letzte Woche','Last week'):rangeLabel(days)}</span><button class="icon" data-a="rev" data-d="-1">${I.chev(-1)}</button><button class="btn ghost sm" data-a="rev" data-d="0">${tr('Aktuell','Current')}</button><button class="icon" data-a="rev" data-d="1">${I.chev(1)}</button></div></div>`;
   h+=presYear();
   h+=logSection(days,'done');
-  h+=`<h2>${tr('So lief deine Woche','How your week went')}</h2>`;
+  h+=`<div class="row msec-h"><h2>${tr('So lief deine Woche','How your week went')}</h2><span class="sp"></span><button class="pchip" data-a="export" data-v="work">⤓ ${tr('Arbeitszeiten exportieren','Export work time')}</button></div>`;
   h+=`<div class="stats"><div class="card stat"><div class="v" style="color:var(--gold)">${fmtShort(qW)}</div><div class="k">${tr('Ziel-Stunden','Goal hours')}${tgtSum?tr(' von ',' of ')+fmtShort(tgtSum):''}</div>${qP||qW?`<div class="trend ${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} ${fmtShort(Math.abs(diff))} ${tr('zur Vorwoche','vs last week')}</div>`:''}</div><div class="card stat"><div class="v">${doneT.length}</div><div class="k">${tr('erledigt','done')}</div></div><div class="card stat"><div class="v">${fmtShort(oW)}</div><div class="k">${tr('Sonstiges','Other')}</div></div></div>`;
   const per=days.map(d=>goals.map(g=>({g,s:secsOn(g.id,dkey(d))})));
   const max=Math.max(3600,...per.map(p=>p.reduce((a,x)=>a+x.s,0)));
@@ -2938,7 +3007,7 @@ Object.assign(EXTRA_ACTIONS,{
   'ned'(el){nedCmd(el);},
   'ck-toggle'(el){ckToggle(el.dataset.k,+el.dataset.i);},
 });
-Object.assign(EXTRA_ACTIONS,{'sr-today'(el){const t=S.tasks.find(x=>x.id===el.dataset.t);if(!t)return;const tk=todayKey();t.date=tk;t.order=nextOrder(tk);t.upd=Date.now();save();render();renderSearch();toast(tr('Für heute eingeplant','Planned for today'));},
+Object.assign(EXTRA_ACTIONS,{'export'(el){exportModal(el.dataset.v);},'ex-set'(el){EX[el.dataset.k]=el.dataset.v;exRender();},'ex-go'(){exDownload();},'sr-today'(el){const t=S.tasks.find(x=>x.id===el.dataset.t);if(!t)return;const tk=todayKey();t.date=tk;t.order=nextOrder(tk);t.upd=Date.now();save();render();renderSearch();toast(tr('Für heute eingeplant','Planned for today'));},
   'sr-abl'(el){const t=S.tasks.find(x=>x.id===el.dataset.t);if(!t)return;if(S.running&&S.running.taskId===t.id)stopTimer(true);t.date=null;t.order=nextOrder(null);t.upd=Date.now();save();render();renderSearch();toast(tr('In die Ablage gelegt','Moved to backlog'));},
   'abs-add'(el){absModal(el.dataset.v||todayKey());},'abs-edit'(el){absModal(el.dataset.v,true);},
   'abs-half'(el){absReadForm();const hv=el.dataset.v==='1';if(hv!==AE.half){AE.half=hv;AE.hours=hv?4:8;}absRender();},'abs-type'(el){absReadForm();AE.type=el.dataset.v;absRender();},
