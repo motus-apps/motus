@@ -1789,7 +1789,7 @@ function exRender(){const e=EX;if(e.preset!=='custom'){const r=exRange(e.preset)
   <label>${tr('Detail','Detail')}</label><div class="seg"><button type="button" class="${e.mode==='detail'?'on':''}" data-a="ex-set" data-k="mode" data-v="detail">${tr('Einzelbuchungen','Single entries')}</button><button type="button" class="${e.mode==='day'?'on':''}" data-a="ex-set" data-k="mode" data-v="day">${tr('Tagessummen','Daily totals')}</button></div>
   <div class="ex-sum"><b>${data.rows.length}</b> ${tr('Zeilen','rows')} · <b>${fmtShort(data.total)}</b>${e.kind==='pres'&&data.abs?` · ${tr('davon Abwesenheit','incl. absence')} ${fmtShort(data.abs)}`:''}${data.warn?`<div class="small ex-warn">${data.warn}</div>`:''}</div>
   <div class="small">${tr('Datei: CSV (Semikolon, UTF-8) – öffnet direkt in Excel, Numbers oder Google Sheets.','File: CSV (semicolon, UTF-8) – opens in Excel, Numbers or Google Sheets.')}</div>
-  <div class="actions"><span class="sp"></span><button class="btn ghost" data-a="close">${tr('Abbrechen','Cancel')}</button><button class="btn" data-a="ex-go" ${data.rows.length?'':'disabled'}>⤓ ${tr('Exportieren','Export')}</button></div>`);
+  <div class="actions"><span class="sp"></span><button class="btn ghost" data-a="close">${tr('Abbrechen','Cancel')}</button><button class="btn ghost" data-a="ex-copy" ${data.rows.length?'':'disabled'} title="${tr('Als Tabelle kopieren – direkt in Excel einfügbar','Copy as table – paste straight into Excel')}">⧉ ${tr('Kopieren','Copy')}</button><button class="btn" data-a="ex-go" ${data.rows.length?'':'disabled'}>⤓ ${tr('Exportieren','Export')}</button></div>`);
   document.querySelector('#modal-root .modal').classList.add('ex-m');}
 document.addEventListener('change',e=>{if(!EX||!e.target.matches)return;if(e.target.matches('[data-ex-from]')&&e.target.value){EX.preset='custom';EX.from=e.target.value;if(EX.to<EX.from)EX.to=EX.from;exRender();}else if(e.target.matches('[data-ex-to]')&&e.target.value){EX.preset='custom';EX.to=e.target.value;exRender();}});
 const exDate=k=>{const d=parseKey(k);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();};
@@ -1824,6 +1824,11 @@ function exWorkRows(a,b,mode){const now=Date.now();const rows=[];let total=0;con
   if(mode==='day')Object.values(perDay).sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:x.g.name.localeCompare(y.g.name)).forEach(o=>rows.push([exDate(o.k),exWd(o.k),isoKW(parseKey(o.k)),o.g.name,o.g.ref||'',o.t?titleText(o.t):'',o.t&&o.t.ref||'',exHM(o.sec),exDec(o.sec),o.n]));
   else rows.sort((x,y)=>{const p=z=>z[0].split('.').reverse().join('')+(z[3]||'99:99');return p(x)<p(y)?-1:1;});
   return {head:mode==='day'?HD:H,rows,total,warn:gap?tr(`${fmtShort(gap)} stammen aus Tagessummen ohne Einzelbuchung (ältere Daten, Einzelbuchungen werden 180 Tage aufbewahrt).`,`${fmtShort(gap)} come from daily totals without single entries (older data).`):''};}
+async function exCopy(){const e=EX;const d=e.kind==='pres'?exPresRows(e.from,e.to,e.mode):exWorkRows(e.from,e.to,e.mode);
+  const cell=v=>String(v==null?'':v).replace(/[\t\r\n]+/g,' ');const txt=[d.head].concat(d.rows).map(r=>r.map(cell).join('\t')).join('\r\n');
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true;}catch(x){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy');}catch(x){}ta.remove();}
+  toast(ok?tr(`${d.rows.length} Zeilen kopiert – in Excel einfach einfügen`,`${d.rows.length} rows copied`):tr('Kopieren nicht möglich','Copy failed'));}
 function exDownload(){const e=EX;const d=e.kind==='pres'?exPresRows(e.from,e.to,e.mode):exWorkRows(e.from,e.to,e.mode);
   const cell=v=>{const x=String(v==null?'':v);return /[;"\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;};
   const csv='﻿'+[d.head].concat(d.rows).map(r=>r.map(cell).join(';')).join('\r\n');
@@ -3007,7 +3012,7 @@ Object.assign(EXTRA_ACTIONS,{
   'ned'(el){nedCmd(el);},
   'ck-toggle'(el){ckToggle(el.dataset.k,+el.dataset.i);},
 });
-Object.assign(EXTRA_ACTIONS,{'export'(el){exportModal(el.dataset.v);},'ex-set'(el){EX[el.dataset.k]=el.dataset.v;exRender();},'ex-go'(){exDownload();},'sr-today'(el){const t=S.tasks.find(x=>x.id===el.dataset.t);if(!t)return;const tk=todayKey();t.date=tk;t.order=nextOrder(tk);t.upd=Date.now();save();render();renderSearch();toast(tr('Für heute eingeplant','Planned for today'));},
+Object.assign(EXTRA_ACTIONS,{'export'(el){exportModal(el.dataset.v);},'ex-set'(el){EX[el.dataset.k]=el.dataset.v;exRender();},'ex-go'(){exDownload();},'ex-copy'(){exCopy();},'sr-today'(el){const t=S.tasks.find(x=>x.id===el.dataset.t);if(!t)return;const tk=todayKey();t.date=tk;t.order=nextOrder(tk);t.upd=Date.now();save();render();renderSearch();toast(tr('Für heute eingeplant','Planned for today'));},
   'sr-abl'(el){const t=S.tasks.find(x=>x.id===el.dataset.t);if(!t)return;if(S.running&&S.running.taskId===t.id)stopTimer(true);t.date=null;t.order=nextOrder(null);t.upd=Date.now();save();render();renderSearch();toast(tr('In die Ablage gelegt','Moved to backlog'));},
   'abs-add'(el){absModal(el.dataset.v||todayKey());},'abs-edit'(el){absModal(el.dataset.v,true);},
   'abs-half'(el){absReadForm();const hv=el.dataset.v==='1';if(hv!==AE.half){AE.half=hv;AE.hours=hv?4:8;}absRender();},'abs-type'(el){absReadForm();AE.type=el.dataset.v;absRender();},
