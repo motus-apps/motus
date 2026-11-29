@@ -1148,6 +1148,16 @@ html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pg-gap,html[data-theme=
 .ex-colgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding-bottom:8px}
 .ex-col{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;margin:0;cursor:pointer}.ex-col input{width:auto;margin:0}
 .ex-colact{display:flex;gap:6px;padding-bottom:10px}
+.ex-colhint{margin:-2px 0 8px}
+.ex-collist{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:3px;max-height:300px;overflow:auto}
+.ex-collist li{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px;background:rgba(127,127,127,.06);cursor:grab;transition:background .2s}
+.ex-collist li.drag{opacity:.45}.ex-collist li.moved{background:rgba(212,160,23,.2)}
+.ex-collist li label{display:flex;align-items:center;gap:7px;margin:0;font-size:13px;font-weight:500;cursor:pointer}.ex-collist li input{width:auto;margin:0}
+.ex-collist .sp{flex:1}
+.ex-grip{color:var(--muted);font-size:11px;letter-spacing:-2px;opacity:.6;width:12px}
+.ex-mv{width:26px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.ex-mv:hover{background:rgba(127,127,127,.15);color:var(--text)}.ex-mv svg{width:14px;height:14px}
+.ex-collist{max-height:none;overflow:visible}
 </style>
 </head>
 <body>
@@ -1799,7 +1809,7 @@ function exRender(){const e=EX;if(e.preset!=='custom'){const r=exRange(e.preset)
   <label>${tr('Zeitraum','Period')}</label><div class="abs-range ex-range"><div><label>${tr('Von','From')}</label>${dateInput('data-ex-from',e.from)}</div><div><label>${tr('Bis','To')}</label>${dateInput('data-ex-to',e.to,{min:e.from})}</div></div>
   <div class="ex-presets"><span class="small">${tr('Schnellwahl:','Quick:')}</span>${P.filter(x=>x[0]!=='custom').map(([k,l])=>`<button type="button" class="pchip ${e.preset===k?'on':''}" data-a="ex-set" data-k="preset" data-v="${k}">${l}</button>`).join('')}</div>
   <label>${tr('Detail','Detail')}</label><div class="seg"><button type="button" class="${e.mode==='detail'?'on':''}" data-a="ex-set" data-k="mode" data-v="detail">${tr('Einzelbuchungen','Single entries')}</button><button type="button" class="${e.mode==='day'?'on':''}" data-a="ex-set" data-k="mode" data-v="day">${tr('Tagessummen','Daily totals')}</button></div>
-  ${(()=>{const off=exOff();const on=data.head.filter(c=>!off.includes(c)).length;return `<details class="ex-cols" ${EX.colsOpen?'open':''} data-excols><summary>${tr('Spalten','Columns')} <span class="small">${on} ${tr('von','of')} ${data.head.length}</span></summary><div class="ex-colgrid">${data.head.map(c=>`<label class="ex-col"><input type="checkbox" data-excol="${esc(c)}" ${off.includes(c)?'':'checked'}> ${esc(c)}</label>`).join('')}</div><div class="ex-colact"><button type="button" class="pchip" data-a="ex-cols-all" data-v="1">${tr('Alle','All')}</button><button type="button" class="pchip" data-a="ex-cols-all" data-v="0">${tr('Keine','None')}</button></div></details>`;})()}
+  ${(()=>{const off=exOff();const on=data.head.filter(c=>!off.includes(c)).length;return `<details class="ex-cols" ${EX.colsOpen?'open':''} data-excols><summary>${tr('Spalten','Columns')} <span class="small">${on} ${tr('von','of')} ${data.head.length}</span></summary><div class="small ex-colhint">${tr('Häkchen = wird exportiert. Reihenfolge per Ziehen oder Pfeilen ändern.','Checked = exported. Drag or use arrows to reorder.')}</div><ul class="ex-collist">${exOrdered(data.head).map(c=>`<li class="ex-col" draggable="true" data-exc="${esc(c)}"><span class="ex-grip" aria-hidden="true">⋮⋮</span><label><input type="checkbox" data-excol="${esc(c)}" ${off.includes(c)?'':'checked'}> ${esc(c)}</label><span class="sp"></span><button type="button" class="ex-mv" data-exmv="-1" aria-label="${tr('nach oben','up')}">${I.up()}</button><button type="button" class="ex-mv" data-exmv="1" aria-label="${tr('nach unten','down')}">${I.down()}</button></li>`).join('')}</ul><div class="ex-colact"><button type="button" class="pchip" data-a="ex-cols-all" data-v="1">${tr('Alle','All')}</button><button type="button" class="pchip" data-a="ex-cols-all" data-v="0">${tr('Keine','None')}</button></div></details>`;})()}
   <div class="ex-sum"><b>${data.rows.length}</b> ${tr('Zeilen','rows')} · <b>${fmtShort(data.total)}</b>${e.kind==='pres'&&data.abs?` · ${tr('davon Abwesenheit','incl. absence')} ${fmtShort(data.abs)}`:''}${data.warn?`<div class="small ex-warn">${data.warn}</div>`:''}</div>
   <div class="small">${tr('Datei: CSV (Semikolon, UTF-8) – öffnet direkt in Excel, Numbers oder Google Sheets.','File: CSV (semicolon, UTF-8) – opens in Excel, Numbers or Google Sheets.')}</div>
   <div class="actions"><span class="sp"></span><button class="btn ghost" data-a="close">${tr('Abbrechen','Cancel')}</button><button class="btn ghost" data-a="ex-copy" ${data.rows.length?'':'disabled'} title="${tr('Als Tabelle kopieren – direkt in Excel einfügbar','Copy as table – paste straight into Excel')}">⧉ ${tr('Kopieren','Copy')}</button><button class="btn" data-a="ex-go" ${data.rows.length?'':'disabled'}>⤓ ${tr('Exportieren','Export')}</button></div>`);
@@ -1838,9 +1848,18 @@ function exWorkRows(a,b,mode){const now=Date.now();const rows=[];let total=0;con
   else rows.sort((x,y)=>{const p=z=>z[0].split('.').reverse().join('')+(z[3]||'99:99');return p(x)<p(y)?-1:1;});
   return {head:mode==='day'?HD:H,rows,total,warn:gap?tr(`${fmtShort(gap)} stammen aus Tagessummen ohne Einzelbuchung (ältere Daten, Einzelbuchungen werden 180 Tage aufbewahrt).`,`${fmtShort(gap)} come from daily totals without single entries (older data).`):''};}
 
+
+function exOrdered(head){const o=(S.meta.exOrder||{})[exKey()]||[];const known=o.filter(c=>head.includes(c));return known.concat(head.filter(c=>!known.includes(c)));}
+function exSaveOrder(){const ul=document.querySelector('.ex-collist');if(!ul)return;S.meta.exOrder=S.meta.exOrder||{};S.meta.exOrder[exKey()]=[...ul.children].map(li=>li.dataset.exc);save();}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-exmv]');if(!b)return;e.preventDefault();e.stopPropagation();const li=b.closest('li');const d=+b.dataset.exmv;if(d<0&&li.previousElementSibling)li.parentNode.insertBefore(li,li.previousElementSibling);else if(d>0&&li.nextElementSibling)li.parentNode.insertBefore(li.nextElementSibling,li);exSaveOrder();li.classList.add('moved');setTimeout(()=>li.classList.remove('moved'),400);},true);
+let exDragEl=null;
+document.addEventListener('dragstart',e=>{const li=e.target.closest&&e.target.closest('.ex-collist li');if(!li)return;exDragEl=li;li.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',li.dataset.exc);}catch(x){}e.stopPropagation();},true);
+document.addEventListener('dragover',e=>{if(!exDragEl)return;const li=e.target.closest&&e.target.closest('.ex-collist li');e.preventDefault();e.stopPropagation();if(!li||li===exDragEl)return;const r=li.getBoundingClientRect();li.parentNode.insertBefore(exDragEl,e.clientY<r.top+r.height/2?li:li.nextSibling);},true);
+document.addEventListener('drop',e=>{if(!exDragEl)return;e.preventDefault();e.stopPropagation();},true);
+document.addEventListener('dragend',e=>{if(!exDragEl)return;exDragEl.classList.remove('drag');exDragEl=null;exSaveOrder();},true);
 function exKey(){return EX.kind+'-'+EX.mode;}
 function exOff(){const m=S.meta.exCols||{};return m[exKey()]||[];}
-function exApply(d){const off=exOff();const idx=d.head.map((c,i)=>off.includes(c)?-1:i).filter(i=>i>=0);return {head:idx.map(i=>d.head[i]),rows:d.rows.map(r=>idx.map(i=>r[i]))};}
+function exApply(d){const off=exOff();const idx=exOrdered(d.head).filter(c=>!off.includes(c)).map(c=>d.head.indexOf(c));return {head:idx.map(i=>d.head[i]),rows:d.rows.map(r=>idx.map(i=>r[i]))};}
 document.addEventListener('change',e=>{if(!EX||!e.target.matches||!e.target.matches('[data-excol]'))return;const c=e.target.dataset.excol;S.meta.exCols=S.meta.exCols||{};let off=(S.meta.exCols[exKey()]||[]).filter(x=>x!==c);if(!e.target.checked)off.push(c);S.meta.exCols[exKey()]=off;save();const n=document.querySelector('.ex-cols summary .small');if(n){const all=document.querySelectorAll('[data-excol]').length;n.textContent=`${all-off.filter(x=>[...document.querySelectorAll('[data-excol]')].some(i=>i.dataset.excol===x)).length} ${tr('von','of')} ${all}`;}});
 document.addEventListener('toggle',e=>{if(EX&&e.target.matches&&e.target.matches('[data-excols]'))EX.colsOpen=e.target.open;},true);
 async function exCopy(){const e=EX;const d=exApply(e.kind==='pres'?exPresRows(e.from,e.to,e.mode):exWorkRows(e.from,e.to,e.mode));if(!d.head.length){toast(tr('Keine Spalte ausgewählt','No column selected'));return;}
