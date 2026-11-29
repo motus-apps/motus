@@ -1103,19 +1103,15 @@ html{scrollbar-gutter:stable}
 .qitem:hover .qabl,.qabl:focus-visible{opacity:.8}
 .qabl:hover{opacity:1;background:rgba(127,127,127,.12);color:var(--text)}
 @media (hover:none){.qabl{opacity:.55}}
-/* Dunkelmodus: Szene abdunkeln, Text hell */
-html[data-theme=dark] .pres2:not(.quiet){background:linear-gradient(170deg,#1b4656 0%,#123540 55%,#0e2a26 100%)}
-html[data-theme=dark] .pres2:not(.quiet) .pres-sky{opacity:.22;mix-blend-mode:soft-light}
-html[data-theme=dark] .pres2:not(.quiet) .pres-bg{filter:brightness(.5) saturate(1.15) hue-rotate(-8deg);opacity:.9}
-html[data-theme=dark] .pres2.ph-night:not(.quiet){background:linear-gradient(170deg,#101d33 0%,#0d1a26 60%,#0b1f1a 100%)}
-html[data-theme=dark] .pres2:not(.quiet) .pres2-in,html[data-theme=dark] .pres2:not(.quiet) .pres2-sub b{color:#eef0ea!important}
-html[data-theme=dark] .pres2:not(.quiet) .pres2-st,html[data-theme=dark] .pres2:not(.quiet) .pres2-sub span,html[data-theme=dark] .pres2:not(.quiet) .pres-line,html[data-theme=dark] .pres2:not(.quiet) .pres2-more,html[data-theme=dark] .pres2:not(.quiet) .pres2-wx,html[data-theme=dark] .pres2:not(.quiet) .pres2-date{color:rgba(238,240,234,.75)!important}
-html[data-theme=dark] .pres2:not(.quiet) .pbtn{color:#eef0ea!important;background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.22)!important}
-html[data-theme=dark] .pres2:not(.quiet) .pres-line .pbar{background:rgba(255,255,255,.18)!important}
-html[data-theme=dark] .pres2:not(.quiet) .pres2-det{background:rgba(12,24,30,.6)!important;color:#eef0ea!important}
-html[data-theme=dark] .pres2:not(.quiet) .prow{background:rgba(255,255,255,.07)!important}
-html[data-theme=dark] .pres2:not(.quiet) .prow-main,html[data-theme=dark] .pres2:not(.quiet) .prow-t{color:#eef0ea!important}
-html[data-theme=dark] .pres2:not(.quiet) .pchip.add{background:rgba(255,255,255,.1)!important;color:#eef0ea!important}
+/* Dunkelmodus: helle Szene bleibt, Schrift dunkel (außer nachts) */
+html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pres2-in,html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pres2-sub b{color:#16241c!important}
+html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pres2-st,html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pres2-sub span,html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pres-line,html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pres2-more,html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pres2-wx,html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pres2-date{color:rgba(22,36,28,.72)!important}
+html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pbtn{color:#16241c!important;background:rgba(255,255,255,.6)!important;border-color:rgba(0,0,0,.1)!important}
+html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pres-line .pbar{background:rgba(255,255,255,.6)!important}
+html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pres2-det{background:rgba(255,255,255,.75)!important;color:#16241c!important}
+html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .prow-main,html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .prow-t{color:#16241c!important}
+html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pchip.add{background:rgba(255,255,255,.55)!important;color:#16241c!important}
+html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pg-gap,html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pres-line .pg-gap{color:#9a5b00!important}
 /* Zettel: einheitliche Größe */
 .ngrid{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .ncard{margin:0;height:190px;display:flex;flex-direction:column;overflow:hidden}
