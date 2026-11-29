@@ -1113,6 +1113,14 @@ html[data-theme=dark] .pres2:not(.quiet) .pres2-det{background:rgba(12,24,30,.6)
 html[data-theme=dark] .pres2:not(.quiet) .prow{background:rgba(255,255,255,.07)!important}
 html[data-theme=dark] .pres2:not(.quiet) .prow-main,html[data-theme=dark] .pres2:not(.quiet) .prow-t{color:#eef0ea!important}
 html[data-theme=dark] .pres2:not(.quiet) .pchip.add{background:rgba(255,255,255,.1)!important;color:#eef0ea!important}
+/* Zettel: einheitliche Größe */
+.ngrid{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.ncard{margin:0;height:190px;display:flex;flex-direction:column;overflow:hidden}
+.nc-body{flex:1;min-height:0;max-height:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.nc-foot{flex:none}
+.nc-body .nrich h1,.nc-body .nrich h2,.nc-body .nrich h3{margin:0 0 4px}
+.nc-body .nrich hr{margin:6px 0}
+@media (max-width:640px){.ngrid{grid-template-columns:1fr 1fr;gap:10px}.ncard{height:160px}}
 </style>
 </head>
 <body>
