@@ -1099,6 +1099,10 @@ html{scrollbar-gutter:stable}
 .abs-h{display:flex;align-items:center;gap:10px;margin-top:10px}.abs-h label{margin:0}.abs-h input{width:90px}
 .recprev-h{font-weight:600;margin-bottom:2px}
 .recprev{list-style:none;margin:0;padding:0;line-height:1.6}.recprev li::before{content:"·";margin-right:6px;opacity:.7}
+.qabl{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);opacity:0;transition:opacity .15s,background .15s;flex:none}
+.qitem:hover .qabl,.qabl:focus-visible{opacity:.8}
+.qabl:hover{opacity:1;background:rgba(127,127,127,.12);color:var(--text)}
+@media (hover:none){.qabl{opacity:.55}}
 </style>
 </head>
 <body>
@@ -1420,6 +1424,7 @@ function qItem(t,i,opts={}){
     <button class="chk" data-a="done" data-t="${t.id}" title="${tr('Erledigt','Done')}"></button>
     <div class="tt" data-a="edit-task" data-t="${t.id}">${refL(t)}<div class="t1">${prioMark(t)}${esc(titleText(t))}</div><div class="meta">${meta.join('')}${tagsHtml(t)}</div>${linkRow(t,3)}</div>
     <div class="ord"><button data-a="up" data-t="${t.id}" data-list="${opts.list}" title="${tr('Nach oben','Move up')}">${I.up()}</button><button data-a="down" data-t="${t.id}" data-list="${opts.list}" title="${tr('Nach unten','Move down')}">${I.down()}</button></div>
+    <button class="qabl" data-a="to-ablage" data-t="${t.id}" title="${tr('In die Ablage','To backlog')}" aria-label="${tr('In die Ablage','To backlog')}">${I.box()}</button>
     <button class="icon ${run?'on':'play'}" data-a="${run?'stop':'play'}" data-t="${t.id}">${run?I.pause():I.play()}</button></div>`;
 }
 function viewToday(){
@@ -1558,7 +1563,7 @@ function hl(text,terms){let out=esc(text);for(const q of terms){if(q)out=out.rep
 function renderSearch(){const el=$('#search');if(!el)return;const terms=srNorm(SQ.q).split(/\s+/).filter(Boolean);const raw=SQ.q.toLowerCase().split(/\s+/).filter(Boolean);
   const F=[['all',tr('Alle','All')],['task',tr('Aufgaben','Tasks')],['project',tr('Projekte','Projects')],['goal',tr('Ziele','Goals')],['note',tr('Notizen','Notes')],['done',tr('Erledigte','Done')]];
   el.querySelector('.sr-f').innerHTML=`<div class="seg wrapseg">${F.map(([k,l])=>`<button class="${SQ.f===k?'on':''}" data-a="sr-f" data-v="${k}">${l}</button>`).join('')}</div>`;
-  const res=el.querySelector('.sr-res');if(!terms.length){res.innerHTML=`<div class="small sr-empty">${tr('Tippe, um in allen Aufgaben, Notizen, Tags, Zielen und Projekten zu suchen.','Type to search all tasks, notes, tags, goals and projects.')}</div>`;return;}
+  const res=el.querySelector('.sr-res');if(!terms.length){res.innerHTML=srRecent();return;}
   const hit=(fields)=>{const hay=srNorm(fields.join(' \n '));return terms.every(q=>hay.includes(q));};
   const score=(title)=>terms.reduce((a,q)=>a+(srNorm(title).includes(q)?2:0),0);
   let goals=[],tasks=[],notes=[];
@@ -2069,6 +2074,18 @@ function focusTake(id,curId){
 }
 
 
+
+function taskLast(t){let a=Math.max(t.upd||0,t.doneAt||0),how=a===(t.doneAt||0)&&t.doneAt?'done':'edit';
+  for(const x of S.sessions)if(x.t===t.id&&x.e>a){a=x.e;how='work';}
+  if(S.running&&S.running.taskId===t.id){a=Date.now();how='run';}
+  if(!a){const m=String(t.id).match(/^t?([0-9a-z]{8,})/);const n=m?parseInt(m[1].slice(0,8),36):0;if(n>1.6e12&&n<4e12){a=n;how='new';}}
+  return {at:a,how};}
+function relAgo(ms){const d=(Date.now()-ms)/1000;if(d<60)return tr('gerade eben','just now');if(d<3600)return tr(`vor ${Math.round(d/60)} Min.`,`${Math.round(d/60)} min ago`);if(d<86400)return tr(`vor ${Math.round(d/3600)} Std.`,`${Math.round(d/3600)} h ago`);const k=dkey(new Date(ms-DS()));if(k===shiftKey(todayKey(),-1))return tr('gestern','yesterday');return new Date(ms).toLocaleDateString(LOC(),{day:'numeric',month:'short'});}
+function srRecent(){const L=S.tasks.map(t=>({t,l:taskLast(t)})).filter(x=>x.l.at).sort((a,b)=>b.l.at-a.l.at).slice(0,8);
+  if(!L.length)return `<div class="small sr-empty">${tr('Tippe, um in allen Aufgaben, Notizen, Tags, Zielen und Projekten zu suchen.','Type to search all tasks, notes, tags, goals and projects.')}</div>`;
+  const W={run:tr('läuft','running'),work:tr('gearbeitet','worked'),done:tr('erledigt','done'),edit:tr('bearbeitet','edited'),new:tr('angelegt','created')};
+  return `<div class="sr-grp">${tr('Zuletzt','Recent')}</div>`+L.map(({t,l})=>{const g=goal(t.goalId)||NONE();return `<button class="sr-row ${t.done?'done':''}" data-a="sr-task" data-t="${t.id}"><span class="dot" style="background:${g.color}"></span><span class="sr-t">${t.ref?`<span class="refl">${esc(t.ref)}</span>`:''}<b>${prioMark(t)}${esc(titleText(t))}</b><span class="sr-m">${esc(g.name)}</span></span><span class="sr-k">${W[l.how]} · ${relAgo(l.at)}</span></button>`;}).join('');}
+
 // ================= Zen-Modus =================
 let zenOn=false,zenNotes=false,zenLock=null,zenHideT=null;
 const ZEN_IC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="2.2"/></svg>';
@@ -2458,7 +2475,7 @@ document.addEventListener('click',e=>{
     case 'del-task':askDelTask(tid,false);break;
     case 'del-task-ok':doDelTask(tid);break;
     case 'move':{const t=T();if(!t)break;const nk=shiftKey(t.date<tk?tk:t.date,+el.dataset.d);t.date=nk;t.order=nextOrder(nk);save();render();break;}
-    case 'to-ablage':{const t=T();if(!t)break;if(S.running&&S.running.taskId===tid)stopTimer(true);t.date=null;t.order=nextOrder(null);save();render();toast(tr('In die Ablage gelegt','Moved to backlog'));break;}
+    case 'to-ablage':{const t=T();if(!t)break;if(S.running&&S.running.taskId===tid)stopTimer(true);t.date=null;t.order=nextOrder(null);t.upd=Date.now();save();render();toast(tr('In die Ablage gelegt','Moved to backlog'));break;}
     case 'to-today':{const t=T();if(!t)break;t.date=tk;t.order=nextOrder(tk);save();render();toast(tr('Für heute eingeplant','Planned for today'));break;}
     case 'goto-ablage':tab='woche';weekOff=0;render();window.scrollTo(0,0);{const c=$('#col-ablage');if(c)c.scrollIntoView({inline:'start',block:'nearest'});}break;
     case 'toggle-other':showOther=!showOther;render();break;
@@ -2581,7 +2598,7 @@ function renderNote(n,key){
   const d=document.createElement('div');d.append(R);return `<div class="nrich">${d.innerHTML}</div>`;
 }
 function getNote(key){if(key.startsWith('n:')){const n=S.notes.find(x=>x.id===key.slice(2));return n?n.html||'':'';}if(key.startsWith('t:')){const t=S.tasks.find(x=>x.id===key.slice(2));return t?t.notes||'':'';}if(key.startsWith('g:')){const g=goal(key.slice(2));return g?g.notes||'':'';}if(key==='te')return TE.notes||'';return '';}
-function setNote(key,html){if(key.startsWith('n:')){const n=S.notes.find(x=>x.id===key.slice(2));if(n&&n.html!==html){n.html=html;n.upd=Date.now();save();}return;}if(key.startsWith('t:')){const t=S.tasks.find(x=>x.id===key.slice(2));if(t){t.notes=html;if(!html)delete t.notes;save();}}else if(key.startsWith('g:')){const g=goal(key.slice(2));if(g){g.notes=html;if(!html)delete g.notes;save();}}else if(key==='te')TE.notes=html;}
+function setNote(key,html){if(key.startsWith('t:')){const tt=S.tasks.find(x=>x.id===key.slice(2));if(tt&&(tt.notes||'')!==html)tt.upd=Date.now();}if(key.startsWith('n:')){const n=S.notes.find(x=>x.id===key.slice(2));if(n&&n.html!==html){n.html=html;n.upd=Date.now();save();}return;}if(key.startsWith('t:')){const t=S.tasks.find(x=>x.id===key.slice(2));if(t){t.notes=html;if(!html)delete t.notes;save();}}else if(key.startsWith('g:')){const g=goal(key.slice(2));if(g){g.notes=html;if(!html)delete g.notes;save();}}else if(key==='te')TE.notes=html;}
 const NTB=[['bold',`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7z"/><path d="M7 12h7a3.5 3.5 0 0 1 0 7H7z"/></svg>`,'Fett (Strg+B)','Bold (Ctrl+B)'],['italic',`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5h-5M14 19H9M14 5l-4 14"/></svg>`,'Kursiv (Strg+I)','Italic (Ctrl+I)'],['underline',`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v7a5 5 0 0 0 10 0V4"/><path d="M5 20h14"/></svg>`,'Unterstrichen (Strg+U)','Underline (Ctrl+U)'],['strike',`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6.5C15.2 5 13.7 4.5 12 4.5c-2.3 0-4 1.2-4 3.2 0 1.4.9 2.3 2.6 2.9"/><path d="M4 12h16"/><path d="M8 17.5c.8 1.4 2.3 2 4.1 2 2.4 0 4.1-1.2 4.1-3.3 0-.9-.3-1.6-.9-2.2"/></svg>`,'Durchgestrichen','Strikethrough'],['|'],['h1','<span class="ntb-h">H<small>1</small></span>','Überschrift 1 (Strg+Alt+1)','Heading 1 (Ctrl+Alt+1)'],['h2','<span class="ntb-h">H<small>2</small></span>','Überschrift 2 (Strg+Alt+2)','Heading 2 (Ctrl+Alt+2)'],['h3','<span class="ntb-h">H<small>3</small></span>','Überschrift 3 (Strg+Alt+3)','Heading 3 (Ctrl+Alt+3)'],['|'],['ul',`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="18" r="1.2" fill="currentColor"/></svg>`,'Aufzählung','Bullet list'],['ol',`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5l1.5-1v5" stroke-width="1.6"/><path d="M3.8 14.2c.3-.7 1-1 1.6-.8.8.3.9 1.2.3 1.8L3.8 17.5h2.4" stroke-width="1.6"/></svg>`,'Nummerierte Liste','Numbered list'],['ck',`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="6" height="6" rx="1.5"/><path d="M5 7l1 1 2-2" stroke-width="1.7"/><rect x="3.5" y="14" width="6" height="6" rx="1.5"/><path d="M13 7h8M13 17h8"/></svg>`,'Checkliste','Checklist'],['|'],['link',`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>`,'Link','Link'],['hr',`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="M8 7h8M8 17h8" opacity=".35"/></svg>`,'Trennlinie','Divider']];
 function noteEditor(key,n,ph,big){return `<div class="ned ${big?'big':''}" data-ned="${key}"><div class="ntb">${NTB.map(([c,l,de,en])=>c==='|'?'<span class="ntb-sep"></span>':`<button type="button" class="ntbb" data-a="ned" data-cmd="${c}" title="${tr(de,en)}" aria-label="${tr(de,en)}">${l}</button>`).join('')}<span class="ntb-sp"></span><button type="button" class="ntbb nout-btn" data-nout title="${tr('Gliederung','Outline')}" hidden>${NOUT_IC}<b class="nout-n"></b></button><div class="nout-pop" hidden></div></div><aside class="nout-side" hidden></aside><div class="nedit" contenteditable="true" data-ned-body="${key}" data-ph="${esc(ph||tr('Notizen, Links, Checklisten…','Notes, links, checklists…'))}">${toEditHtml(n)}</div></div>`;}
 
@@ -2846,7 +2863,7 @@ function recEditor(){const r=TE.rec,W=WD_SHORT();const T=[['daily',tr('Täglich'
   <div class="row" style="gap:8px;align-items:center;margin-top:10px"><span class="small">${tr('Uhrzeit (optional)','Time (optional)')}</span>${TE.recTime?`<b>${esc(TE.recTime)}</b><button type="button" class="btn ghost sm" data-a="rec-time">${tr('Ändern','Change')}</button><button type="button" class="btn ghost sm" data-a="rec-notime">✕</button>`:`<button type="button" class="btn ghost sm" data-a="rec-time">+ ${tr('Uhrzeit','Time')}</button>`}</div>
   ${prev?`<div class="small" style="margin-top:8px;color:var(--gold)">${prev}</div>`:''}</div>`;}
 function readRec(){const f=$('#te-form');if(!f)return;const d=f.querySelector('[name=recday]');if(d)TE.rec.day=Math.max(1,Math.min(31,+d.value||1));}
-function saveTE(){
+function saveTE(){{const tt=S.tasks.find(x=>x.id===(TE&&TE.id));if(tt)tt.upd=Date.now();}
   readTE();const t=S.tasks.find(x=>x.id===TE.id);if(!t)return closeModal();
   const title=TE.title.trim();if(!title)return;
   if(TE.kind==='ongoing'){if(!t.ongoing){t.ongoing=true;t.date=null;delete t.rec;delete t.recTime;}}
