@@ -1162,6 +1162,9 @@ html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pg-gap,html[data-theme=
 .pd.half.fut,.pd.half.off{background-color:rgba(127,127,127,.18)}
 .absb,.mabs{color:color-mix(in srgb,var(--ac) 72%,#0b1a2a)}
 html[data-theme=dark] .absb,html[data-theme=dark] .mabs{color:color-mix(in srgb,var(--ac) 80%,#fff)}
+.pkw{height:12px;font-size:7.5px;line-height:12px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:-.3px;opacity:.8;overflow:visible;white-space:nowrap;width:12px}
+.pkw.now{color:var(--gold);font-weight:700;opacity:1}
+.pwd .pkwl{font-size:8px;font-weight:700;opacity:.8}
 </style>
 </head>
 <body>
@@ -1765,12 +1768,12 @@ function presYear(){
       const p=k<=tk?presOn(k):0,b=k<=tk?allSecs(k):0,we=d.getDay()===0||d.getDay()===6;
       const hn=holidayName(k),ab=absOn(k);const half=ab&&ab.half;let cls=ab&&!half&&p<60?'abs':k>tk||(k===tk&&p<60)?'fut':p>=60?'on':(we||hn)?'we':'off';if(half)cls+=' half';if(hn)cls+=' hol';if(presSel===k)cls+=' sel';if(p>=60){totP+=p;totB+=b;daysP++;if(b>=p*0.9)cls+=' full';}
       col+=`<i class="pd ${cls} ${k===tk?'today':''}" ${ab&&(p<60||half)?`style="--ac:${absT(ab.type)[3]}"`:''} data-a="pres-day" data-v="${k}" title="${d.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}${hn?' · '+hn:''}${ab?' · '+absName(ab.type)+(ab.half?' ½':''):''}${p>=60?' · '+tr('anwesend ','present ')+fmtShort(p)+' · '+tr('gebucht ','booked ')+fmtShort(b):''}"></i>`;}
-    cols+=`<div class="pcol">${col}</div>`;cur.setDate(cur.getDate()+7);}
+    {const kw=isoKW(new Date(Math.max(cur,new Date(y,0,1))));cols+=`<div class="pcol"><span class="pkw ${dkey(cur)<=tk&&tk<=shiftKey(dkey(cur),6)?'now':''}" title="KW ${kw}">${kw}</span>${col}</div>`;}cur.setDate(cur.getDate()+7);}
   const W=lang()==='en'?['M','T','W','T','F','S','S']:['M','D','M','D','F','S','S'];
   const recent=[];for(let i=0;i<14;i++){const k=shiftKey(tk,-i);const p=presOn(k);if(p>=60)recent.push(k);}
   return `<div class="card presyr"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b style="font-size:15px">${tr('Anwesenheit','Attendance')}</b><div class="yrnav"><button data-a="pres-yr" data-v="-1" title="${y-1}">${I.chev(-1)}</button><span>${y}</span><button data-a="pres-yr" data-v="1" title="${y+1}">${I.chev(1)}</button>${presYearOff?`<button class="yrnow" data-a="pres-yr0">${tr('Heute','Today')}</button>`:''}</div></div>
   <div class="ystats"><div><b>${daysP}</b><span>${tr('Tage anwesend','days present')}</span></div><div><b>${fmtShort(totP)}</b><span>${tr('Anwesenheit','attendance')}</span></div><div><b>${daysP?fmtShort(totP/daysP):'–'}</b><span>${tr('⌀ pro Tag','⌀ per day')}</span></div><div><b>${totP?Math.round(totB/totP*100)+' %':'–'}</b><span>${tr('zugeordnet','assigned')}</span></div></div>
-  <div class="pmatrix"><div class="pwd">${W.map((w,i)=>`<span>${i%2===0?w:''}</span>`).join('')}</div><div class="pscroll"><div class="pmonths">${months.map(m=>`<span style="left:${m.c*15}px">${new Date(y,m.m,1).toLocaleDateString(LOC(),{month:'short'}).replace('.','')}</span>`).join('')}</div><div class="pgrid">${cols}</div></div></div>
+  <div class="pmatrix"><div class="pwd"><span class="pkwl">KW</span>${W.map((w,i)=>`<span>${i%2===0?w:''}</span>`).join('')}</div><div class="pscroll"><div class="pmonths">${months.map(m=>`<span style="left:${m.c*15}px">${new Date(y,m.m,1).toLocaleDateString(LOC(),{month:'short'}).replace('.','')}</span>`).join('')}</div><div class="pgrid">${cols}</div></div></div>
   <div class="pleg"><span><i class="pd on full"></i>${tr('anwesend, zugeordnet','present, assigned')}</span><span><i class="pd on"></i>${tr('anwesend, Lücken','present, gaps')}</span><span><i class="pd off"></i>${tr('leer','empty')}</span><span><i class="pd we"></i>${holOn()?tr('Wochenende & Feiertag','weekend & holiday'):tr('Wochenende','weekend')}</span><span><i class="pd abs" style="--ac:#2f5fb3"></i>${tr('abwesend','absent')}</span></div>
   ${(()=>{const c=absYearSum(y);const ks=ABS.filter(t=>c[t[0]]);return ks.length?`<div class="abs-sum">${ks.map(t=>`<span style="--ac:${t[3]}"><i></i>${tr(t[1],t[2])} <b>${String(c[t[0]]).replace('.',',')}</b> ${c[t[0]]===1?tr('Tag','day'):tr('Tage','days')} · ${fmtShort(c['_h_'+t[0]]*3600)}</span>`).join('')}</div>`:'';})()}
   ${presLog()}</div>`;
