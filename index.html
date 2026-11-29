@@ -1165,6 +1165,11 @@ html[data-theme=dark] .absb,html[data-theme=dark] .mabs{color:color-mix(in srgb,
 .pkw{height:12px;font-size:7.5px;line-height:12px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:-.3px;opacity:.8;overflow:visible;white-space:nowrap;width:12px}
 .pkw.now{color:var(--gold);font-weight:700;opacity:1}
 .pwd .pkwl{font-size:8px;font-weight:700;opacity:.8}
+.nedit ol ol,.nrich ol ol{list-style-type:lower-alpha}
+.nedit ol ol ol,.nrich ol ol ol{list-style-type:lower-roman}
+.nedit ul:not(.ck) ul:not(.ck),.nrich ul:not(.ck) ul:not(.ck){list-style-type:circle}
+.nedit ul:not(.ck) ul:not(.ck) ul:not(.ck),.nrich ul:not(.ck) ul:not(.ck) ul:not(.ck){list-style-type:square}
+.nedit li>ul,.nedit li>ol,.nrich li>ul,.nrich li>ol{margin:2px 0}
 </style>
 </head>
 <body>
@@ -2755,6 +2760,15 @@ const NTB=[['bold',`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" 
 function noteEditor(key,n,ph,big){return `<div class="ned ${big?'big':''}" data-ned="${key}"><div class="ntb">${NTB.map(([c,l,de,en])=>c==='|'?'<span class="ntb-sep"></span>':`<button type="button" class="ntbb" data-a="ned" data-cmd="${c}" title="${tr(de,en)}" aria-label="${tr(de,en)}">${l}</button>`).join('')}<span class="ntb-sp"></span><button type="button" class="ntbb nout-btn" data-nout title="${tr('Gliederung','Outline')}" hidden>${NOUT_IC}<b class="nout-n"></b></button><div class="nout-pop" hidden></div></div><aside class="nout-side" hidden></aside><div class="nedit" contenteditable="true" data-ned-body="${key}" data-ph="${esc(ph||tr('Notizen, Links, Checklisten…','Notes, links, checklists…'))}">${toEditHtml(n)}</div></div>`;}
 
 const NOUT_IC='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M8 12h12M12 18h8"/></svg>';
+
+function nedIndent(body,li,dir){const sel=getSelection();const sc=sel.anchorNode,so=sel.anchorOffset;const list=li.parentElement;
+  if(dir>0){const prev=li.previousElementSibling;if(!prev)return;let sub=[...prev.children].reverse().find(c=>c.tagName===list.tagName&&c.className===list.className);
+    if(!sub){sub=document.createElement(list.tagName.toLowerCase());if(list.className)sub.className=list.className;prev.appendChild(sub);}sub.appendChild(li);}
+  else{const pli=list.parentElement;if(!pli||pli.tagName!=='LI'||!body.contains(pli))return;
+    const after=[];let n=li.nextElementSibling;while(n){after.push(n);n=n.nextElementSibling;}
+    if(after.length){let sub=[...li.children].reverse().find(c=>c.tagName===list.tagName);if(!sub){sub=document.createElement(list.tagName.toLowerCase());if(list.className)sub.className=list.className;li.appendChild(sub);}after.forEach(x=>sub.appendChild(x));}
+    pli.parentElement.insertBefore(li,pli.nextSibling);if(!list.children.length)list.remove();}
+  try{const r=document.createRange();if(body.contains(sc)){r.setStart(sc,Math.min(so,sc.nodeType===3?sc.nodeValue.length:sc.childNodes.length));}else{r.selectNodeContents(li);r.collapse(false);}r.collapse(true);sel.removeAllRanges();sel.addRange(r);}catch(x){}}
 function nedHeading(body,tag){const s=getSelection();if(!body.contains(s.anchorNode))return;const cur=closestIn(s.anchorNode,'h1,h2,h3',body);if(closestIn(s.anchorNode,'li',body))return;
   const want=(cur&&cur.tagName.toLowerCase()===tag)||tag==='p'?'p':tag;const blk=cur||topBlock(s.anchorNode,body);if(!blk||blk===body)return;
   const sc=s.anchorNode,so=s.anchorOffset;const el=document.createElement(want);while(blk.firstChild)el.append(blk.firstChild);if(!el.textContent)el.innerHTML='<br>';blk.replaceWith(el);
@@ -2823,10 +2837,11 @@ document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest
       makeList(b,m[1]==='1.'?'ol':'ul',m[1].startsWith('['));}}
   nedSchedule(b);});
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[data-ned-body]');if(!b)return;
+  if(e.key==='Tab'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const li=closestIn(getSelection().anchorNode,'li',b);if(li){e.preventDefault();nedIndent(b,li,e.shiftKey?-1:1);nedSchedule(b);return;}}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&['b','i','u'].includes(e.key.toLowerCase())){e.preventDefault();document.execCommand({b:'bold',i:'italic',u:'underline'}[e.key.toLowerCase()]);nedSchedule(b);nedState();return;}
   if((e.ctrlKey||e.metaKey)&&e.altKey&&/^Digit[0-3]$/.test(e.code)&&/^[0-3]$/.test(e.key)){e.preventDefault();nedHeading(b,e.key==='0'?'p':'h'+e.key);nedSchedule(b);nedState();return;}
   if(e.key==='Enter'&&!e.shiftKey){const h=closestIn(getSelection().anchorNode,'h1,h2,h3',b);if(h){e.preventDefault();const p=document.createElement('p');p.innerHTML='<br>';h.after(p);const r=document.createRange();r.setStart(p,0);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);nedSchedule(b);return;}}
-  if(e.key==='Enter'&&!e.shiftKey){const li=closestIn(getSelection().anchorNode,'li',b);if(li&&!li.textContent.trim()&&!li.querySelector('ul,ol')){e.preventDefault();exitList(li,b);nedSchedule(b);return;}}
+  if(e.key==='Enter'&&!e.shiftKey){const li=closestIn(getSelection().anchorNode,'li',b);if(li&&!li.textContent.trim()&&!li.querySelector('ul,ol')){e.preventDefault();if(li.parentElement.parentElement&&li.parentElement.parentElement.tagName==='LI')nedIndent(b,li,-1);else exitList(li,b);nedSchedule(b);return;}}
   if(e.key==='Enter'&&!e.shiftKey)setTimeout(()=>{const li=closestIn(getSelection().anchorNode,'li',b);if(li&&!li.textContent.trim())li.removeAttribute('data-c');nedSchedule(b);},0);
   if(e.key==='Escape'&&$('#nfull')){e.preventDefault();closeNoteFull();}});
 document.addEventListener('click',e=>{const li=e.target.closest&&e.target.closest('.nedit ul.ck>li');if(!li||e.target!==li)return;const r=li.getBoundingClientRect();if(e.clientX-r.left<28){e.preventDefault();if(li.getAttribute('data-c')==='1')li.removeAttribute('data-c');else li.setAttribute('data-c','1');nedSchedule(li.closest('[data-ned-body]'));}});
