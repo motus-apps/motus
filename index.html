@@ -1158,6 +1158,8 @@ html[data-theme=dark] .pres2:not(.quiet):not(.ph-night) .pg-gap,html[data-theme=
 .ex-mv{width:26px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
 .ex-mv:hover{background:rgba(127,127,127,.15);color:var(--text)}.ex-mv svg{width:14px;height:14px}
 .ex-collist{max-height:none;overflow:visible}
+.pd.half{background-image:linear-gradient(90deg,var(--ac) 0 50%,transparent 50%)!important}
+.pd.half.fut,.pd.half.off{background-color:rgba(127,127,127,.18)}
 </style>
 </head>
 <body>
@@ -1759,8 +1761,8 @@ function presYear(){
       if(!inY){col+='<i class="pd out"></i>';continue;}
       if(d.getDate()===1)months.push({m:d.getMonth(),c:Math.round((cur-start)/(7*864e5))});
       const p=k<=tk?presOn(k):0,b=k<=tk?allSecs(k):0,we=d.getDay()===0||d.getDay()===6;
-      const hn=holidayName(k),ab=absOn(k);let cls=ab&&p<60?'abs':k>tk||(k===tk&&p<60)?'fut':p>=60?'on':(we||hn)?'we':'off';if(hn)cls+=' hol';if(presSel===k)cls+=' sel';if(p>=60){totP+=p;totB+=b;daysP++;if(b>=p*0.9)cls+=' full';}
-      col+=`<i class="pd ${cls} ${k===tk?'today':''}" ${ab&&p<60?`style="--ac:${absT(ab.type)[3]}"`:''} data-a="pres-day" data-v="${k}" title="${d.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}${hn?' · '+hn:''}${ab?' · '+absName(ab.type)+(ab.half?' ½':''):''}${p>=60?' · '+tr('anwesend ','present ')+fmtShort(p)+' · '+tr('gebucht ','booked ')+fmtShort(b):''}"></i>`;}
+      const hn=holidayName(k),ab=absOn(k);const half=ab&&ab.half;let cls=ab&&!half&&p<60?'abs':k>tk||(k===tk&&p<60)?'fut':p>=60?'on':(we||hn)?'we':'off';if(half)cls+=' half';if(hn)cls+=' hol';if(presSel===k)cls+=' sel';if(p>=60){totP+=p;totB+=b;daysP++;if(b>=p*0.9)cls+=' full';}
+      col+=`<i class="pd ${cls} ${k===tk?'today':''}" ${ab&&(p<60||half)?`style="--ac:${absT(ab.type)[3]}"`:''} data-a="pres-day" data-v="${k}" title="${d.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}${hn?' · '+hn:''}${ab?' · '+absName(ab.type)+(ab.half?' ½':''):''}${p>=60?' · '+tr('anwesend ','present ')+fmtShort(p)+' · '+tr('gebucht ','booked ')+fmtShort(b):''}"></i>`;}
     cols+=`<div class="pcol">${col}</div>`;cur.setDate(cur.getDate()+7);}
   const W=lang()==='en'?['M','T','W','T','F','S','S']:['M','D','M','D','F','S','S'];
   const recent=[];for(let i=0;i<14;i++){const k=shiftKey(tk,-i);const p=presOn(k);if(p>=60)recent.push(k);}
@@ -1875,7 +1877,7 @@ function exDownload(){const e=EX;const d=exApply(e.kind==='pres'?exPresRows(e.fr
   toast(tr('Export erstellt','Export created'));}
 
 // ================= Abwesenheit =================
-const ABS=[['urlaub','Urlaub','Vacation','#4a8fd8'],['krank','Krank','Sick','#d9645a'],['sonder','Sonderurlaub','Special leave','#9a6fd6'],['za','Zeitausgleich','Time off in lieu','#2a9d8f'],['fortb','Fortbildung','Training','#e0973a'],['sonst','Sonstiges','Other','#8a94a0']];
+const ABS=[['urlaub','Urlaub','Vacation','#4a8fd8'],['krank','Krank','Sick','#d9645a'],['sonder','Sonderurlaub','Special leave','#9a6fd6'],['za','Zeitausgleich','Time off in lieu','#d4609c'],['fortb','Fortbildung','Training','#e0973a'],['sonst','Sonstiges','Other','#8a94a0']];
 const absT=t=>ABS.find(a=>a[0]===t)||ABS[ABS.length-1];
 const absName=t=>{const a=absT(t);return tr(a[1],a[2]);};
 function absH(a){return a?(a.h!=null?a.h:(a.half?4:8)):0;}
