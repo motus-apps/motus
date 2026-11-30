@@ -1170,6 +1170,12 @@ html[data-theme=dark] .absb,html[data-theme=dark] .mabs{color:color-mix(in srgb,
 .nedit ul:not(.ck) ul:not(.ck),.nrich ul:not(.ck) ul:not(.ck){list-style-type:circle}
 .nedit ul:not(.ck) ul:not(.ck) ul:not(.ck),.nrich ul:not(.ck) ul:not(.ck) ul:not(.ck){list-style-type:disc}
 .nedit li>ul,.nedit li>ol,.nrich li>ul,.nrich li>ol{margin:2px 0}
+.nbopt{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:500;color:var(--muted);font-size:13.5px;cursor:pointer}
+.nbopt input{width:auto;margin:0}.nbopt b{color:var(--text)}
+.nbtag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px;line-height:15px;white-space:nowrap}
+.fx-bmeta{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.nbtog{opacity:.55}.nbtog.on{opacity:1;color:#b07a10}
+.nbtog.on{color:#f5d68a;background:rgba(0,0,0,.18);border-radius:6px;padding:2px 8px}
 </style>
 </head>
 <body>
@@ -1257,7 +1263,7 @@ function stopTimer(silent,endAt){
   if(end-r.start>=1000){
     addTime(r.goalId,r.start,end);
     if(r.taskId){const t=S.tasks.find(x=>x.id===r.taskId);if(t)t.secs=Math.round((t.secs||0)+(end-r.start)/1000);}
-    {const x={g:r.goalId,t:r.taskId,s:r.start,e:end};if(r.note)x.note=r.note;S.sessions.push(x);}
+    {const x={g:r.goalId,t:r.taskId,s:r.start,e:end};if(r.note)x.note=r.note;if(r.nb!==undefined)nbSet(x,!!r.nb);S.sessions.push(x);}
   }
   S.running=null;
   checkMilestones();
@@ -1843,20 +1849,20 @@ function exPresRows(a,b,mode){const now=Date.now();const rows=[];let total=0,abs
     if(mode==='day'&&(items.length||ab)){const booked=S.goals.reduce((x,g)=>x+secsOn(g.id,k),0);rows.push([exDate(k),exWd(k),kw,items.length?exTime(Math.max(items[0].s,ds)):'',items.length?(items[items.length-1].e?exTime(Math.min(items[items.length-1].e,de)):'läuft'):'',exHM(dsum),exDec(dsum),ab?absName(ab.type)+(ab.half?' (halber Tag)':''):'',exDec(ah),exDec(dsum+ah),exDec(booked),items.length,holidayName(k)||'']);}}
   return {head:mode==='day'?HD:H,rows,total,abs};}
 function exWorkRows(a,b,mode){const now=Date.now();const rows=[];let total=0;const A=dayStartMs(a),B=dayStartMs(shiftKey(b,1));
-  const ses=S.sessions.filter(x=>x.s<B&&x.e>A).slice();if(S.running&&S.running.start<B)ses.push({g:S.running.goalId,t:S.running.taskId,s:S.running.start,e:now,note:S.running.note,run:1});
+  const ses=S.sessions.filter(x=>x.s<B&&x.e>A).slice();if(S.running&&S.running.start<B)ses.push({g:S.running.goalId,t:S.running.taskId,s:S.running.start,e:now,note:S.running.note,nb:S.running.nb,run:1});
   ses.sort((x,y)=>x.s-y.s);
-  const H=['Datum','Wochentag','KW','Start','Ende','Dauer','Dauer (Std.)','Projekt/Ziel','Art','Projekt-Nr.','Aufgabe','Aufgaben-Nr.','Tags','Buchungsnotiz','Erfasst'];
-  const HD=['Datum','Wochentag','KW','Projekt/Ziel','Projekt-Nr.','Aufgabe','Aufgaben-Nr.','Dauer','Dauer (Std.)','Buchungen'];
+  const H=['Datum','Wochentag','KW','Start','Ende','Dauer','Dauer (Std.)','Projekt/Ziel','Art','Projekt-Nr.','Aufgabe','Aufgaben-Nr.','Tags','Buchungsnotiz','Fakturierbar','Erfasst'];
+  const HD=['Datum','Wochentag','KW','Projekt/Ziel','Projekt-Nr.','Aufgabe','Aufgaben-Nr.','Fakturierbar','Dauer','Dauer (Std.)','Buchungen'];
   const perDay={};const covered={};
   ses.forEach(x=>{const k=dayOf(x.s);const sec=x.dur?Math.max(0,(x.e-x.s)/1000):Math.max(0,(Math.min(x.e,B)-Math.max(x.s,A))/1000);const g=goal(x.g)||NONE();const t=x.t&&S.tasks.find(y=>y.id===x.t);
     covered[k+'|'+x.g]=(covered[k+'|'+x.g]||0)+sec;total+=sec;
-    if(mode==='detail')rows.push([exDate(k),exWd(k),isoKW(parseKey(k)),x.dur?'':exTime(x.s),x.dur?'':(x.run?'läuft':exTime(x.e)),exHM(sec),exDec(sec),g.name,isProj(g)?'Projekt':g.id==='_none'?'':'Ziel',g.ref||'',t?titleText(t):'',t&&t.ref||'',t&&t.tags?t.tags.map(z=>'#'+z).join(' '):'',x.note||'',x.run?'läuft':x.man?(x.dur?'nachgetragen (Dauer)':'nachgetragen'):'Timer']);
-    else{const key=k+'|'+x.g+'|'+(x.t||'');const o=perDay[key]=perDay[key]||{k,g,t,sec:0,n:0};o.sec+=sec;o.n++;}});
+    if(mode==='detail')rows.push([exDate(k),exWd(k),isoKW(parseKey(k)),x.dur?'':exTime(x.s),x.dur?'':(x.run?'läuft':exTime(x.e)),exHM(sec),exDec(sec),g.name,isProj(g)?'Projekt':g.id==='_none'?'':'Ziel',g.ref||'',t?titleText(t):'',t&&t.ref||'',t&&t.tags?t.tags.map(z=>'#'+z).join(' '):'',x.note||'',nbOf(x)?'nein':'ja',x.run?'läuft':x.man?(x.dur?'nachgetragen (Dauer)':'nachgetragen'):'Timer']);
+    else{const nb=nbOf(x);const key=k+'|'+x.g+'|'+(x.t||'')+'|'+nb;const o=perDay[key]=perDay[key]||{k,g,t,nb,sec:0,n:0};o.sec+=sec;o.n++;}});
   // Tageswerte ohne Einzelbuchung (ältere Daten)
   let gap=0;for(const k of exKeys(a,b)){for(const g of S.goals){const v=secsOn(g.id,k)-(covered[k+'|'+g.id]||0);if(v>=60){gap+=v;total+=v;
-    if(mode==='detail')rows.push([exDate(k),exWd(k),isoKW(parseKey(k)),'','',exHM(v),exDec(v),g.name,isProj(g)?'Projekt':g.id==='_none'?'':'Ziel',g.ref||'','','','','','Tagessumme ohne Einzelbuchung']);
-    else{const key=k+'|'+g.id+'|';const o=perDay[key]=perDay[key]||{k,g,t:null,sec:0,n:0};o.sec+=v;}}}}
-  if(mode==='day')Object.values(perDay).sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:x.g.name.localeCompare(y.g.name)).forEach(o=>rows.push([exDate(o.k),exWd(o.k),isoKW(parseKey(o.k)),o.g.name,o.g.ref||'',o.t?titleText(o.t):'',o.t&&o.t.ref||'',exHM(o.sec),exDec(o.sec),o.n]));
+    if(mode==='detail')rows.push([exDate(k),exWd(k),isoKW(parseKey(k)),'','',exHM(v),exDec(v),g.name,isProj(g)?'Projekt':g.id==='_none'?'':'Ziel',g.ref||'','','','','',g.nb?'nein':'ja','Tagessumme ohne Einzelbuchung']);
+    else{const key=k+'|'+g.id+'||'+!!g.nb;const o=perDay[key]=perDay[key]||{k,g,t:null,nb:!!g.nb,sec:0,n:0};o.sec+=v;}}}}
+  if(mode==='day')Object.values(perDay).sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:x.g.name.localeCompare(y.g.name)).forEach(o=>rows.push([exDate(o.k),exWd(o.k),isoKW(parseKey(o.k)),o.g.name,o.g.ref||'',o.t?titleText(o.t):'',o.t&&o.t.ref||'',o.nb?'nein':'ja',exHM(o.sec),exDec(o.sec),o.n]));
   else rows.sort((x,y)=>{const p=z=>z[0].split('.').reverse().join('')+(z[3]||'99:99');return p(x)<p(y)?-1:1;});
   return {head:mode==='day'?HD:H,rows,total,warn:gap?tr(`${fmtShort(gap)} stammen aus Tagessummen ohne Einzelbuchung (ältere Daten, Einzelbuchungen werden 180 Tage aufbewahrt).`,`${fmtShort(gap)} come from daily totals without single entries (older data).`):''};}
 
@@ -2070,7 +2076,7 @@ function viewProject(g){
   const done=S.tasks.filter(t=>t.goalId===g.id&&t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const nx=nextStep(g);
   let h=`<div class="pagehead"><button class="btn ghost sm" data-a="close-proj">← ${tr('Ziele & Projekte','Goals & projects')}</button><button class="btn ghost sm" data-a="edit-goal" data-g="${g.id}">${tr('Bearbeiten','Edit')}</button></div>`;
-  h+=`<div class="card pjhero">${refL(g)}<div class="goal-h"><span class="dot" style="background:${g.color}"></span><span class="name big">${esc(g.name)}</span>${g.waiting?`<span class="waitb">⏸ ${tr('wartet','waiting')}</span>`:''}</div>${g.why?`<div class="small" style="margin-top:6px">↳ ${esc(g.why)}</div>`:''}${projPath(g,true)}
+  h+=`<div class="card pjhero">${refL(g)}<div class="goal-h"><span class="dot" style="background:${g.color}"></span><span class="name big">${esc(g.name)}</span>${g.nb?NB_TAG():''}${g.waiting?`<span class="waitb">⏸ ${tr('wartet','waiting')}</span>`:''}</div>${g.why?`<div class="small" style="margin-top:6px">↳ ${esc(g.why)}</div>`:''}${projPath(g,true)}
     ${g.archived?'':`<div class="quick"><button class="btn ghost sm" data-a="tm-goalopen" data-g="${g.id}">⏱ ${tr('Zeit nachtragen','Add time')}</button><span class="sp"></span><button class="btn ghost sm" data-a="proj-wait" data-g="${g.id}">${g.waiting?'▶ '+tr('Weiter','Resume'):'⏸ '+tr('Wartet','Waiting')}</button><button class="btn gold sm" data-a="ask-complete" data-g="${g.id}">✓ ${tr('Abschließen','Complete')}</button></div>`}
     <div class="row small" style="margin-top:10px;justify-content:space-between;flex-wrap:wrap"><span>${tr('Diese Woche','This week')} <b style="color:var(--text)">${fmtDur(wk)}</b>${tgt?tr(' von ',' of ')+g.target+' h':''}</span><span>${tr('insgesamt','total')} <b style="color:var(--text)">${fmtDur(tot)}</b></span></div>${tgt&&!g.archived?`<div class="bar"><i style="width:${Math.min(100,wk/tgt*100)}%;background:${g.color}"></i></div>`:''}</div>`;
   h+=`<h2>${tr('Notizen & Links','Notes & links')}</h2><div class="card fnotes">${projNoteEdit?`${noteEditor('g:'+g.id,g.notes||'',tr('Teams-Kanal, Ordner, Ansprechpartner, Checklisten…','Teams channel, folder, contacts, checklists…'))}<div style="text-align:right;margin-top:6px"><button class="btn ghost sm" data-a="pnote-done">${tr('Fertig','Done')}</button></div>`:`<div class="notes-view ${g.notes?'':'empty'}" data-a="pnote-edit">${g.notes?renderNote(g.notes,'g:'+g.id):tr('Teams-Kanal, Ordner, Ansprechpartner, Kunden-Mail… (antippen)','Teams channel, folder, contacts, client email… (tap)')}</div>`}</div>`;
@@ -2097,13 +2103,17 @@ function backdateModal(){const b=backdateInfo();if(!b)return;const pt=b.prev&&S.
 function backdate(mins){const r=S.running,b=backdateInfo();if(!r||!b)return;mins=Math.max(0,Math.min(b.maxMin,Math.round(mins)));if(!mins)return closeModal();const d=mins*60000;
   if(b.prev){const p=b.prev;const cut=Math.min(d,p.e-p.s);subTime(p.g,p.e-cut,p.e);const pt=S.tasks.find(x=>x.id===p.t);if(pt)pt.secs=Math.max(0,Math.round((pt.secs||0)-cut/1000));p.e-=cut;if(p.e-p.s<1000)S.sessions=S.sessions.filter(x=>x!==p);}
   r.start-=d;closeModal();save();render();toast(tr(`${mins} min nachgetragen`,`${mins} min added`));}
+function goalNb(gid){const g=goal(gid);return !!(g&&g.nb);}
+function nbOf(x){return x.nb!==undefined?!!x.nb:goalNb(x.g!==undefined?x.g:x.goalId);}
+function nbSet(x,val){if(val===goalNb(x.g!==undefined?x.g:x.goalId))delete x.nb;else x.nb=val?1:0;}
+const NB_TAG=()=>`<span class="nbtag" title="${tr('Nicht fakturierbar','Non-billable')}">${tr('n. fakt.','non-bill.')}</span>`;
 // Verlauf der gebuchten Zeiten
 function sessionLog(t){
-  const list=S.sessions.filter(x=>x.t===t.id).map(x=>({s:x.s,e:x.e,dur:x.dur,man:x.man,note:x.note})).concat([]);if(S.running&&S.running.taskId===t.id)list.push({s:S.running.start,e:null,note:S.running.note});
+  const list=S.sessions.filter(x=>x.t===t.id).map(x=>({s:x.s,e:x.e,dur:x.dur,man:x.man,note:x.note,nbf:nbOf(x)})).concat([]);if(S.running&&S.running.taskId===t.id)list.push({s:S.running.start,e:null,note:S.running.note,nbf:nbOf({g:S.running.goalId,nb:S.running.nb})});
   if(!list.length)return '';list.sort((a,b)=>b.s-a.s);
   const by={};list.forEach(x=>{const k=dayOf(x.s);(by[k]=by[k]||[]).push(x);});
   const tot=list.reduce((a,x)=>a+((x.e||Date.now())-x.s)/1000,0);
-  return `<details class="slog"><summary>${tr('Verlauf','History')} · ${list.length} ${list.length===1?tr('Eintrag','entry'):tr('Einträge','entries')} · ${fmtDur(tot)}</summary>${Object.entries(by).map(([k,xs])=>{const sum=xs.reduce((a,x)=>a+((x.e||Date.now())-x.s)/1000,0);return `<div class="slday"><div class="sld"><b>${parseKey(k).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</b><span>${fmtDur(sum)}</span></div>${xs.map(x=>`<div class="slr"><span>${x.dur?tr('nachgetragen','added manually'):`${fmtTime(x.s)} – ${x.e?fmtTime(x.e):tr('läuft','running')}${x.man?' · '+tr('nachgetragen','added'):''}`}</span><span class="slv">${fmtDur(((x.e||Date.now())-x.s)/1000)}${x.e?`<button class="sldel" data-a="ses-edit" data-t="${t.id}" data-s="${x.s}" title="${tr('Eintrag ändern','Edit entry')}">✎</button><button class="sldel" data-a="ses-del" data-t="${t.id}" data-s="${x.s}" title="${tr('Eintrag löschen','Delete entry')}">✕</button>`:''}</span></div>${x.note?`<div class="slnote">${esc(x.note)}</div>`:''}`).join('')}</div>`;}).join('')}</details>`;
+  return `<details class="slog"><summary>${tr('Verlauf','History')} · ${list.length} ${list.length===1?tr('Eintrag','entry'):tr('Einträge','entries')} · ${fmtDur(tot)}</summary>${Object.entries(by).map(([k,xs])=>{const sum=xs.reduce((a,x)=>a+((x.e||Date.now())-x.s)/1000,0);return `<div class="slday"><div class="sld"><b>${parseKey(k).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</b><span>${fmtDur(sum)}</span></div>${xs.map(x=>`<div class="slr"><span>${x.dur?tr('nachgetragen','added manually'):`${fmtTime(x.s)} – ${x.e?fmtTime(x.e):tr('läuft','running')}${x.man?' · '+tr('nachgetragen','added'):''}`}${x.nbf?NB_TAG():''}</span><span class="slv">${fmtDur(((x.e||Date.now())-x.s)/1000)}${x.e?`<button class="sldel" data-a="ses-edit" data-t="${t.id}" data-s="${x.s}" title="${tr('Eintrag ändern','Edit entry')}">✎</button><button class="sldel" data-a="ses-del" data-t="${t.id}" data-s="${x.s}" title="${tr('Eintrag löschen','Delete entry')}">✕</button>`:''}</span></div>${x.note?`<div class="slnote">${esc(x.note)}</div>`:''}`).join('')}</div>`;}).join('')}</details>`;
 }
 
 
@@ -2152,18 +2162,19 @@ function editSession(tid,start,mode){const x=S.sessions.find(y=>(y.t||'')===(tid
   <div class="seg" style="margin-bottom:8px"><button type="button" class="${md==='dur'?'on':''}" data-a="se-mode" data-v="dur">${tr('Dauer','Duration')}</button><button type="button" class="${md==='range'?'on':''}" data-a="se-mode" data-v="range">${tr('Von – bis','From – to')}</button></div>
   ${md==='dur'?`<label>${tr('Dauer in Minuten','Duration in minutes')}</label><input name="mins" type="number" min="1" max="1440" inputmode="numeric" value="${Math.round((x.e-x.s)/60000)}">`:`<div class="tprow">${timePick('from',fmtTime(x.s),tr('Von','From'))}${timePick('to',fmtTime(x.e),tr('Bis','To'))}</div><div class="tmcalc"></div>`}
   <label>${tr('Notiz zur Buchung','Note for this entry')}</label><input name="senote" maxlength="300" autocomplete="off" placeholder="${tr('optional','optional')}" value="${esc(x.note||'')}">
+  <label class="nbopt"><input type="checkbox" name="senb" ${nbOf(x)?'checked':''}> <span>${tr('Nicht fakturierbar','Non-billable')}</span></label>
   <div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-a="${fromTE?'te-back':'close'}">${tr('Abbrechen','Cancel')}</button><button class="btn gold" type="submit">${tr('Speichern','Save')}</button></div></form>`);}
 function saveSession(f){const x=SE;if(!x)return;const fd=new FormData(f);let s0,e0;
   if(SE._mode==='dur'){const m=+fd.get('mins');if(!m)return;s0=x.s;e0=x.s+m*60000;}
   else{const a=fd.get('from'),b=fd.get('to');if(!a||!b)return;const day=new Date(x.s);const [h,mi]=a.split(':').map(Number);day.setHours(h,mi,0,0);s0=day.getTime();e0=timeOnOrAfter(s0,b);if(e0<=s0)return;}
   if(e0>Date.now()+60000){toast(tr('Das Ende liegt in der Zukunft','The end is in the future'));return;}
-  subTime(x.g,x.s,x.e);addTime(x.g,s0,e0);const t=x.t&&S.tasks.find(y=>y.id===x.t);if(t)t.secs=Math.max(0,Math.round((t.secs||0)+((e0-s0)-(x.e-x.s))/1000));{const nt=(fd.get('senote')||'').trim();if(nt)x.note=nt.slice(0,300);else delete x.note;}x.s=s0;x.e=e0;if(SE._mode==='range'){delete x.dur;x.man=x.man||1;}else x.dur=1;
+  subTime(x.g,x.s,x.e);addTime(x.g,s0,e0);const t=x.t&&S.tasks.find(y=>y.id===x.t);if(t)t.secs=Math.max(0,Math.round((t.secs||0)+((e0-s0)-(x.e-x.s))/1000));{const nt=(fd.get('senote')||'').trim();if(nt)x.note=nt.slice(0,300);else delete x.note;}nbSet(x,fd.get('senb')==='on');x.s=s0;x.e=e0;if(SE._mode==='range'){delete x.dur;x.man=x.man||1;}else x.dur=1;
   const back=x._back;delete x._back;SE=null;save();closeModal();if(back&&t)taskModal(t.id);else render();toast(tr('Eintrag geändert','Entry updated'));}
 
 // ================= Zeit nachtragen (Aufgabe) =================
 const TM={};
 function timeModal(taskId,back,gf){const tk=todayKey();Object.assign(TM,{note:'',noteOpen:false,gf:gf||null,t:taskId||null,g:null,day:tk,mode:'dur',mins:30,from:'',to:'',back:!!back,q:''});if(taskId){const t=S.tasks.find(x=>x.id===taskId);TM.g=t?t.goalId:null;}renderTM();}
-function readTM(){const f=$('#tm-form');if(!f)return;{const n=f.querySelector('[name=tmnote]');if(n)TM.note=n.value;}const m=f.querySelector('[name=mins]');if(m&&m.value)TM.mins=+m.value;const a=f.querySelector('[name=from]'),b=f.querySelector('[name=to]');if(a)TM.from=a.value;if(b)TM.to=b.value;const q=f.querySelector('[name=q]');if(q)TM.q=q.value;}
+function readTM(){const f=$('#tm-form');if(!f)return;{const c=f.querySelector('[name=tmnb]');if(c)TM.nb=c.checked;}{const n=f.querySelector('[name=tmnote]');if(n)TM.note=n.value;}const m=f.querySelector('[name=mins]');if(m&&m.value)TM.mins=+m.value;const a=f.querySelector('[name=from]'),b=f.querySelector('[name=to]');if(a)TM.from=a.value;if(b)TM.to=b.value;const q=f.querySelector('[name=q]');if(q)TM.q=q.value;}
 function tmCandidates(){const tk=todayKey(),seen=new Set(),out=[];const push=t=>{if(t&&!seen.has(t.id)){seen.add(t.id);out.push(t);}};
   const ok=t=>!TM.gf||(t&&t.goalId===TM.gf);const push0=push;const pushF=t=>{if(ok(t))push0(t);};ongoingTasks().forEach(pushF);dayTasks(tk).forEach(pushF);[...S.sessions].sort((a,b)=>b.e-a.e).forEach(x=>pushF(S.tasks.find(t=>t.id===x.t)));backlog().forEach(pushF);S.tasks.filter(t=>!t.done).forEach(pushF);return out.filter(t=>!(t.done&&t.ongoing));}
 function renderTM(){
@@ -2182,6 +2193,7 @@ function renderTM(){
   ${TM.mode==='dur'?`<div class="movegrid bd" style="margin-top:10px">${[15,30,45,60,90,120].map(m=>`<button type="button" class="btn ${TM.mins===m?'':'ghost'}" data-a="tm-mins" data-v="${m}">${m<60?m+' min':m/60+' h'}</button>`).join('')}</div><input name="mins" type="number" min="1" max="1440" inputmode="numeric" style="margin-top:8px" placeholder="${tr('oder Minuten eintippen','or type minutes')}" value="${[15,30,45,60,90,120].includes(TM.mins)?'':TM.mins||''}">`
   :`<div class="tprow" style="margin-top:10px">${timePick('from',TM.from||nowHM(-3600000),tr('Von','From'))}${timePick('to',TM.to||nowHM(),tr('Bis','To'))}</div><div class="tmcalc"></div>`}`:''}
   ${ready?(TM.noteOpen||TM.note?`<label>${tr('Notiz zur Buchung','Note for this entry')}</label><input name="tmnote" maxlength="300" autocomplete="off" placeholder="${tr('z. B. Telefonat mit Kunde','e.g. call with client')}" value="${esc(TM.note||'')}">`:`<button type="button" class="notelink" data-a="tm-note">+ ${tr('Notiz','Note')}</button>`):''}
+  ${ready?`<label class="nbopt"><input type="checkbox" name="tmnb" ${(TM.nb!==undefined?TM.nb:goalNb(t.goalId))?'checked':''}> <span>${tr('Nicht fakturierbar','Non-billable')}</span></label>`:''}
   <div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-a="${TM.back?'te-back':'close'}">${tr('Abbrechen','Cancel')}</button>${ready?`<button class="btn gold" type="submit">${tr('Nachtragen','Add')}</button>`:''}</div></form>`);
 }
 function saveTM(){
@@ -2190,7 +2202,7 @@ function saveTM(){
   if(TM.mode==='dur'){const m=Math.round(TM.mins||0);if(!m||m>1440){toast(tr('Bitte eine Dauer angeben','Please enter a duration'));return;}const d=m*60000;
     if(TM.day===tk){e0=Date.now();s0=e0-d;if(s0<dayStartMs(tk)){s0=dayStartMs(tk);e0=s0+d;}}else{s0=dayStartMs(TM.day)+9*3600000;e0=s0+d;const lim=dayStartMs(shiftKey(TM.day,1));if(e0>lim){e0=lim;s0=lim-d;}}dur=true;}
   else{if(!TM.from||!TM.to){toast(tr('Bitte Start und Ende angeben','Please enter start and end'));return;}const base=parseKey(TM.day);const mk=hm=>{const [h,mi]=hm.split(':').map(Number);const d=new Date(base);d.setHours(h,mi,0,0);return d.getTime();};s0=mk(TM.from);e0=mk(TM.to);if(e0<=s0)e0+=86400000;if(e0>Date.now()+60000){toast(tr('Das Ende liegt in der Zukunft','The end is in the future'));return;}}
-  addTime(g,s0,e0);if(t)t.secs=Math.round((t.secs||0)+(e0-s0)/1000);const x={g,t:t?t.id:null,s:s0,e:e0,man:1};if(dur)x.dur=1;if((TM.note||'').trim())x.note=TM.note.trim().slice(0,300);S.sessions.push(x);checkMilestones();save();
+  addTime(g,s0,e0);if(t)t.secs=Math.round((t.secs||0)+(e0-s0)/1000);const x={g,t:t?t.id:null,s:s0,e:e0,man:1};if(dur)x.dur=1;if(TM.nb!==undefined)nbSet(x,TM.nb);if((TM.note||'').trim())x.note=TM.note.trim().slice(0,300);S.sessions.push(x);checkMilestones();save();
   const msg=tr(`${fmtDur((e0-s0)/1000)} nachgetragen`,`${fmtDur((e0-s0)/1000)} added`);
   if(TM.back&&t){closeModal();taskModal(t.id);}else{closeModal();render();}toast(msg);
 }
@@ -2288,7 +2300,7 @@ function viewFocus(){
     <div class="ftitle">${prioMark(cur)}${esc(titleText(cur))}</div>${(cur.tags||[]).length?`<div class="tagrow fx-tags">${tagsHtml(cur)}</div>`:''}
     <div class="fx-links">${linkRow(cur)}</div>
     <div class="fring">${ringSvg(secs,232,8).replace('<svg ','<svg data-live-ring="'+cur.id+'" ')}<div class="fring-in"><div class="fclock" data-live-focus="${cur.id}">${fmtClock(secs)}</div><div class="fsub">${run?tr('läuft','running'):secs?tr('pausiert','paused'):tr('bereit','ready')}</div></div></div>
-    ${run?`<button class="fx-bnote" data-a="run-note">${S.running.note?'✎ '+esc(S.running.note):'+ '+tr('Notiz zur Buchung','Note for this session')}</button>`:''}
+    ${run?`<div class="fx-bmeta"><button class="fx-bnote" data-a="run-note">${S.running.note?'✎ '+esc(S.running.note):'+ '+tr('Notiz zur Buchung','Note for this session')}</button><button class="fx-bnote nbtog ${nbOf({g:S.running.goalId,nb:S.running.nb})?'on':''}" data-a="run-nb" title="${tr('Fakturierbar umschalten','Toggle billable')}">${nbOf({g:S.running.goalId,nb:S.running.nb})?tr('nicht fakturierbar','non-billable'):tr('fakturierbar','billable')}</button></div>`:''}
     ${gToday>=60?`<div class="fx-today">${tr('Heute für ','Today for ')}${esc(g.name)}: <b>${fmtDur(gToday)}</b></div>`:''}
     <div class="fbtns">${cur.ongoing?'<span style="min-width:104px"></span>':`<button class="btn glass" data-a="later" data-t="${cur.id}">${tr('Später','Later')}</button>`}
       ${run?`<button class="fbig" data-a="stop" title="${tr('Pause','Pause')}">${I.pause()}</button>`:`<button class="fbig" data-a="play" data-t="${cur.id}" title="${secs?tr('Weiter','Resume'):tr('Start','Start')}">${I.play()}</button>`}
@@ -2364,7 +2376,7 @@ function goalCard(g){
   let mid;
   if(pj){const nx=g.archived?null:nextStep(g),ls=extractLinks(g.notes);mid=projPath(g)+(nx?`<div class="nextstep" data-a="edit-task" data-t="${nx.id}"><span class="lbl">${tr('Nächster Schritt','Next step')}</span><span class="t">${prioMark(nx)}${esc(titleText(nx))}</span>${dateChip(nx)}</div>`:'')+(ls.length&&!g.archived?`<div class="lkrow">${ls.slice(0,4).map(linkChip).join('')}</div>`:'');}
   else mid=sunPath(g,tot);
-  return `<div class="card ${g.completed?'pj-complete':''} ${g.waiting?'pj-wait':''}">${refL(g)}<div class="goal-h"><span class="dot" style="background:${g.color}"></span><span class="name ${pj?'link':''}" ${pj?`data-a="open-proj" data-g="${g.id}"`:''}>${esc(g.name)}</span><span class="kind">${g.waiting?'⏸ '+tr('wartet','waiting'):pj?tr('Projekt','Project'):tr('Ziel','Goal')}</span>${pj?`<button class="icon" data-a="open-proj" data-g="${g.id}" title="${tr('Öffnen','Open')}">${I.chev(1)}</button>`:''}${pj?'':`<button class="btn ghost sm" data-a="edit-goal" data-g="${g.id}">${tr('Bearbeiten','Edit')}</button>`}</div>
+  return `<div class="card ${g.completed?'pj-complete':''} ${g.waiting?'pj-wait':''}">${refL(g)}<div class="goal-h"><span class="dot" style="background:${g.color}"></span><span class="name ${pj?'link':''}" ${pj?`data-a="open-proj" data-g="${g.id}"`:''}>${esc(g.name)}</span>${g.nb?NB_TAG():''}<span class="kind">${g.waiting?'⏸ '+tr('wartet','waiting'):pj?tr('Projekt','Project'):tr('Ziel','Goal')}</span>${pj?`<button class="icon" data-a="open-proj" data-g="${g.id}" title="${tr('Öffnen','Open')}">${I.chev(1)}</button>`:''}${pj?'':`<button class="btn ghost sm" data-a="edit-goal" data-g="${g.id}">${tr('Bearbeiten','Edit')}</button>`}</div>
   ${g.why?`<div class="small" style="margin-top:6px">↳ ${esc(g.why)}</div>`:''}
   ${mid}
   ${g.archived?'':`<div class="quick"><button class="btn ghost sm" data-a="tm-goalopen" data-g="${g.id}">⏱ ${tr('Zeit nachtragen','Add time')}</button></div>`}
@@ -2579,6 +2591,7 @@ function goalModal(g){
   <label>${tr('Warum ist dir das wichtig? (optional)','Why does this matter to you? (optional)')}</label><input name="why" maxlength="140" placeholder="${tr('z. B. Mehr Energie für den Alltag','e.g. More energy for everyday life')}" value="${g?esc(g.why||''):''}"><div class="small" style="margin-top:6px">${tr('Ein kurzer Satz in deinen Worten. Er steht später unter dem Ziel und erinnert dich daran, wofür du die Zeit investierst.','A short sentence in your own words. It appears under the goal and reminds you what you invest the time for.')}</div>
   <div class="only-proj"><label>${tr('Ziel-Emoji am Ende des Weges','Emoji at the end of the path')}</label><div class="emojis">${PEMOJI.map(e=>`<label><input type="radio" name="emoji" value="${e}" ${(g&&g.emoji?g.emoji:'🏁')===e?'checked':''}><span>${e}</span></label>`).join('')}<input name="emoji_own" class="emoji-own" maxlength="8" placeholder="${tr('eigenes','own')}" value="${g&&g.emoji&&!PEMOJI.includes(g.emoji)?esc(g.emoji):''}"></div><label>${tr('Geplantes Ende (optional)','Planned end (optional)')}</label><input name="due" type="date" value="${g&&g.due?g.due:''}"></div>
   <label>${tr('Stunden pro Woche (optional)','Hours per week (optional)')}</label><input name="target" type="number" min="0" max="100" step="0.5" inputmode="decimal" placeholder="${tr('z. B. 5','e.g. 5')}" value="${g&&g.target?g.target:''}"><div class="small" style="margin-top:6px">${tr('Wie viele Stunden willst du pro Woche hineinstecken? Leer lassen, wenn du kein festes Wochenziel willst. Gemessen wird dein Einsatz, nicht das Ergebnis.','How many hours a week do you want to put in? Leave empty if you don’t want a fixed weekly target. Your effort is measured, not the result.')}</div>
+  <label class="nbopt"><input type="checkbox" name="nb" ${g&&g.nb?'checked':''}> <span>${tr('Zeiten standardmäßig <b>nicht fakturierbar</b>','Time is <b>non-billable</b> by default')}</span></label>
   <label>${tr('Farbe','Colour')}</label><div class="colors">${COLORS.map(c=>`<button type="button" data-a="color" data-c="${c}" class="${c===editColor?'on':''}" style="background:${c}"></button>`).join('')}<label class="cpick ${COLORS.includes(editColor)?'':'on'}" title="${tr('Eigene Farbe','Custom colour')}" style="${COLORS.includes(editColor)?'':'background:'+editColor}"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(editColor)?editColor:'#888888'}" data-cpick><span>+</span></label></div>
   <div class="actions">${g?`<button type="button" class="btn ghost" data-a="archive" data-g="${g.id}">${g.archived?tr('Reaktivieren','Reactivate'):tr('Archivieren','Archive')}</button><button type="button" class="btn danger" data-a="ask-del-goal" data-g="${g.id}">${tr('Löschen','Delete')}</button>`:''}<span class="sp"></span><button type="button" class="btn ghost" data-a="close">${tr('Abbrechen','Cancel')}</button><button class="btn" type="submit">${tr('Speichern','Save')}</button></div></form>`);
 }
@@ -2695,9 +2708,9 @@ document.addEventListener('submit',e=>{
   if(f.dataset.add){const v=f.querySelector('input').value.trim();if(!v)return;const g=(f.querySelector('.add-goal')||{}).value||'_none';lastGoal=g;const k=f.dataset.add==='ablage'?null:f.dataset.add;const sl=$('#board')?$('#board').scrollLeft:0;
     S.tasks.push({id:uid(),goalId:g,title:v,date:k,done:false,secs:0,order:nextOrder(k)});if(g==='_none'&&k===todayKey())showOther=true;save();render();
     if($('#board'))$('#board').scrollLeft=sl;const n=document.querySelector(`[data-add="${f.dataset.add}"] input`);if(n)n.focus();return;}
-  if(f.id==='goal-form'){const fd=new FormData(f);const name=fd.get('name').trim();if(!name)return;const target=parseFloat(fd.get('target'))||0;const why=fd.get('why').trim();const kind=fd.get('kind')==='project'?'project':'goal';const ref=(fd.get('ref')||'').trim().slice(0,40);const due=kind==='project'&&fd.get('due')?fd.get('due'):null;const emoji=kind==='project'?((fd.get('emoji_own')||'').trim()||fd.get('emoji')||'🏁'):null;
-    if(f.dataset.g){const g=goal(f.dataset.g);Object.assign(g,{name,target,why,color:editColor,kind});if(ref)g.ref=ref;else delete g.ref;if(due)g.due=due;else delete g.due;if(emoji)g.emoji=emoji;else delete g.emoji;}
-    else{const id=uid();const g={id,name,target,why,color:editColor,created:todayKey(),ms:0,kind};if(ref)g.ref=ref;if(due)g.due=due;if(emoji)g.emoji=emoji;S.goals.push(g);lastGoal=id;}
+  if(f.id==='goal-form'){const fd=new FormData(f);const name=fd.get('name').trim();if(!name)return;const target=parseFloat(fd.get('target'))||0;const why=fd.get('why').trim();const kind=fd.get('kind')==='project'?'project':'goal';const ref=(fd.get('ref')||'').trim().slice(0,40);const nbg=fd.get('nb')==='on';const due=kind==='project'&&fd.get('due')?fd.get('due'):null;const emoji=kind==='project'?((fd.get('emoji_own')||'').trim()||fd.get('emoji')||'🏁'):null;
+    if(f.dataset.g){const g=goal(f.dataset.g);Object.assign(g,{name,target,why,color:editColor,kind});if(ref)g.ref=ref;else delete g.ref;if(nbg)g.nb=1;else delete g.nb;if(due)g.due=due;else delete g.due;if(emoji)g.emoji=emoji;else delete g.emoji;}
+    else{const id=uid();const g={id,name,target,why,color:editColor,created:todayKey(),ms:0,kind};if(ref)g.ref=ref;if(nbg)g.nb=1;if(due)g.due=due;if(emoji)g.emoji=emoji;S.goals.push(g);lastGoal=id;}
     save();closeModal();render();return;}
   if(f.id==='manual-form'){readManual();if(!MN.min||MN.min<1)return;if(MN.day>todayKey())MN.day=todayKey();
     if(MN.id){const e=(S.manual||[]).find(x=>x.id===MN.id);if(e){e.g=MN.g;e.day=MN.day;e.secs=MN.min*60;e.note=MN.note;}closeModal();checkMilestones();save();render();toast(tr('Gespeichert','Saved'));}
@@ -3077,7 +3090,7 @@ Object.assign(EXTRA_ACTIONS,{
   'ned'(el){nedCmd(el);},
   'ck-toggle'(el){ckToggle(el.dataset.k,+el.dataset.i);},
 });
-Object.assign(EXTRA_ACTIONS,{'xport'(el){exportModal(el.dataset.v);},'ex-set'(el){EX[el.dataset.k]=el.dataset.v;exRender();},'ex-go'(){exDownload();},'ex-copy'(){exCopy();},'ex-cols-all'(el){const d=EX.kind==='pres'?exPresRows(EX.from,EX.to,EX.mode):exWorkRows(EX.from,EX.to,EX.mode);S.meta.exCols=S.meta.exCols||{};S.meta.exCols[exKey()]=el.dataset.v==='1'?[]:d.head.slice();save();EX.colsOpen=true;exRender();},'sr-today'(el){const t=S.tasks.find(x=>x.id===el.dataset.t);if(!t)return;const tk=todayKey();t.date=tk;t.order=nextOrder(tk);t.upd=Date.now();save();render();renderSearch();toast(tr('Für heute eingeplant','Planned for today'));},
+Object.assign(EXTRA_ACTIONS,{'run-nb'(){if(!S.running)return;const cur=nbOf({g:S.running.goalId,nb:S.running.nb});const nv=!cur;if(nv===goalNb(S.running.goalId))delete S.running.nb;else S.running.nb=nv?1:0;save();render();},'xport'(el){exportModal(el.dataset.v);},'ex-set'(el){EX[el.dataset.k]=el.dataset.v;exRender();},'ex-go'(){exDownload();},'ex-copy'(){exCopy();},'ex-cols-all'(el){const d=EX.kind==='pres'?exPresRows(EX.from,EX.to,EX.mode):exWorkRows(EX.from,EX.to,EX.mode);S.meta.exCols=S.meta.exCols||{};S.meta.exCols[exKey()]=el.dataset.v==='1'?[]:d.head.slice();save();EX.colsOpen=true;exRender();},'sr-today'(el){const t=S.tasks.find(x=>x.id===el.dataset.t);if(!t)return;const tk=todayKey();t.date=tk;t.order=nextOrder(tk);t.upd=Date.now();save();render();renderSearch();toast(tr('Für heute eingeplant','Planned for today'));},
   'sr-abl'(el){const t=S.tasks.find(x=>x.id===el.dataset.t);if(!t)return;if(S.running&&S.running.taskId===t.id)stopTimer(true);t.date=null;t.order=nextOrder(null);t.upd=Date.now();save();render();renderSearch();toast(tr('In die Ablage gelegt','Moved to backlog'));},
   'abs-add'(el){absModal(el.dataset.v||todayKey());},'abs-edit'(el){absModal(el.dataset.v,true);},
   'abs-half'(el){absReadForm();const hv=el.dataset.v==='1';if(hv!==AE.half){AE.half=hv;AE.hours=hv?4:8;}absRender();},'abs-type'(el){absReadForm();AE.type=el.dataset.v;absRender();},
