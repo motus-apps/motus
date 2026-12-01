@@ -1246,6 +1246,10 @@ label .opt{font-weight:400;color:var(--muted);font-size:.88em;margin-left:4px;op
 .info:hover::after,.info:focus::after{transform:none}
 @media (max-width:520px){.info::after{left:-60px;max-width:240px}}
 .modal h3 .info{width:17px;height:17px;vertical-align:3px}
+.donenone{color:var(--muted);padding:2px 2px 8px}
+h1 .info,h2 .info,h3 .info{vertical-align:middle;margin-left:8px;text-transform:none;letter-spacing:0}
+h2 .info{width:15px;height:15px;font-size:10px}
+.statusline+.info{margin-left:4px}
 </style>
 </head>
 <body>
@@ -1589,8 +1593,8 @@ function viewToday(){
   const bl=backlog().length;
   {const bls=backlog().filter(tagOk);h+=`<details class="ablblock" ${S.meta.ablOpen?'open':''} data-abl><summary>${I.box()} ${tr('Ablage','Backlog')} <span class="small">(${bl})</span></summary><div class="abl-in" data-drop="ablage">${bls.length?`<div class="small abl-hint">${tr('Ziehe Aufgaben nach oben in „Heute“ oder nutze das Kalender-Symbol.','Drag tasks up into “Today” or use the calendar icon.')}</div>`+bls.map(t=>weekCard(t,null)).join(''):`<div class="small abl-hint">${tr('Die Ablage ist leer.','The backlog is empty.')}</div>`}</div></details>`;}
   const ds=done.reduce((a,t)=>a+(t.secs||0),0);
-  h+=`<h2>${tr('Erledigt heute','Done today')}</h2><div class="card">`;
-  if(!done.length)h+=`<div class="small">${tr('Hier sammelt sich alles, was du heute geschafft hast. Der Berg, den du schon erklommen hast.','Everything you finish today collects here. The mountain you have already climbed.')}</div>`;
+  h+=`<h2>${tr('Erledigt heute','Done today')}${infoTip('Hier sammelt sich alles, was du heute geschafft hast.','Everything you finish today collects here.')}</h2>${done.length?'<div class="card">':'<div class="donenone small">'+tr('Noch nichts erledigt.','Nothing done yet.')}`;
+  if(!done.length);
   else h+=`<div class="done-head"><span class="big">${done.length} ✓</span><span class="small">${ds>=60?fmtDur(ds)+tr(' erfasst',' tracked'):''}</span></div><div class="donelog" style="margin-top:6px">${done.map(t=>{const g=goal(t.goalId)||NONE();return `<div class="d ${t.id===lastDoneId?'pop':''}"><span class="chk done" style="width:20px;height:20px;border-radius:6px">${I.check(11)}</span><div class="tt">${esc(t.title)}</div><span class="dot" style="background:${g.color}"></span><span class="tm">${t.secs>=60?fmtShort(t.secs):''}</span><button class="icon xs" data-a="reopen" data-t="${t.id}" title="${tr('Wieder öffnen','Reopen')}">${I.undo()}</button></div>`;}).join('')}</div>`;
   h+='</div>'+weekGoalBlock();
   return h;
@@ -1599,17 +1603,11 @@ function viewToday(){
 // ================= Woche =================
 function viewWeek(){
   const days=weekOf(weekOff),tk=todayKey();
-  let h=`<div class="pagehead"><h1>${tr('Woche planen','Plan the week')}</h1><div class="navbtns"><span class="lbl">${rangeLabel(days)}</span><button class="icon" data-a="week" data-d="-1">${I.chev(-1)}</button><button class="btn ghost sm" data-a="week" data-d="0">${tr('Heute','Today')}</button><button class="icon" data-a="week" data-d="1">${I.chev(1)}</button></div></div>`;
+  let h=`<div class="pagehead"><h1>${tr('Woche planen','Plan the week')}${infoTip('Plane nach Tagen, nicht nach Uhrzeiten. Die Reihenfolge in einer Spalte ist deine Reihenfolge für den Tag. Was noch keinen Tag hat, kommt in die Ablage. Am Computer kannst du Karten ziehen.','Plan by day, not by hour. The order in a column is your order for that day. Anything without a day goes to the backlog. On a computer you can drag cards.')}</h1><div class="navbtns"><span class="lbl">${rangeLabel(days)}</span><button class="icon" data-a="week" data-d="-1">${I.chev(-1)}</button><button class="btn ghost sm" data-a="week" data-d="0">${tr('Heute','Today')}</button><button class="icon" data-a="week" data-d="1">${I.chev(1)}</button></div></div>`;
   if(!activeGoals().length&&!S.tasks.length)return h+noGoals();
   h+=`<div class="viewsw">${seg('weekView',[['board','▦ '+tr('Board','Board')],['list','☰ '+tr('Liste','List')],['month','▤ '+tr('Monat','Month')]],P().weekView||'board')}${(P().weekView||'board')==='month'?`<span class="wlback">${window._mBack?`<button class="pchip" data-a="m-step" data-v="0">${tr('Ab diesem Monat','From this month')}</button>`:''}<button class="pchip" data-a="m-more">↑ ${tr('Frühere Monate','Earlier months')}</button></span>`:''}${(P().weekView||'board')==='list'?`<span class="wlback">${window._wlBack?`<button class="pchip" data-a="l-step" data-v="0">${tr('Ab heute','From today')}</button>`:''}<button class="pchip" data-a="wl-more">↑ ${tr('Frühere Tage','Earlier days')}</button></span>`:''}${(P().weekView||'board')==='board'?`<div class="bdnav"><button data-a="bd-step" data-v="-1" title="${tr('Einen Tag zurück (←)','One day back (←)')}">${I.chev(-1)}</button><span class="small">${tr('Tag','Day')}</span><button data-a="bd-step" data-v="1" title="${tr('Einen Tag vor (→)','One day forward (→)')}">${I.chev(1)}</button></div>`:''}</div>`;
   if((P().weekView||'board')==='list')return h+tagBar()+weekList(days);
   if((P().weekView||'board')==='month')return h.replace(/<div class="navbtns">[\s\S]*?<\/div><\/div>/,'</div>')+tagBar()+monthView();
-  h+=`<div class="hint">${tr('Plane nach Tagen, nicht nach Uhrzeiten. Die Reihenfolge in einer Spalte ist deine Reihenfolge für den Tag. Was noch keinen Tag hat, kommt in die Ablage. Am Computer kannst du Karten ziehen.','Plan by day, not by hour. The order in a column is your order for that day. Anything without a day goes to the backlog. On a computer you can drag cards.')}</div><div class="board" id="board">`;
-  const bl=backlog().filter(tagOk);
-  h=h.replace('<div class="board" id="board">',tagBar()+'<div class="board" id="board">');
-  h+=`<div class="daycol ablage" id="col-ablage" data-drop="ablage"><div class="dayhead"><b>${I.box()} ${tr('Ablage','Backlog')}</b>${bl.length?`<span class="sum">${bl.length}</span>`:''}</div>
-    <form class="add-day" data-add="ablage"><input placeholder="${tr('+ Idee oder Aufgabe','+ Idea or task')}" maxlength="140">${goalSelect('add-goal',pickGoal())}</form>
-    ${bl.length?bl.map(t=>weekCard(t,null)).join(''):`<div class="small" style="padding:6px 4px">${tr('Aufgaben ohne festen Tag. Nichts geht verloren.','Tasks without a fixed day. Nothing gets lost.')}</div>`}</div>`;
   for(const d of days){
     const k=dkey(d);
     const open=k<tk?[]:(k===tk?dayTasks(k):S.tasks.filter(t=>t.date===k&&!t.done&&goal(t.goalId)).sort(byOrder));
@@ -2285,7 +2283,7 @@ function delSession(tid,start){const x=S.sessions.find(y=>(y.t||'')===(tid||'')&
 function focusPick(curId){
   const tk=todayKey(),q=focusQueue().filter(t=>t.id!==curId),bl=backlog().filter(t=>!t.done),og=ongoingTasks().filter(t=>t.id!==curId);
   const row=t=>{const g=goal(t.goalId)||NONE();return `<button class="pickrow" data-a="focus-take" data-t="${t.id}" data-cur="${curId}"><span class="dot" style="background:${g.color}"></span><span class="pt">${prioMark(t)}${esc(titleText(t))}</span><span class="small">${taskSecs(t)>=60?fmtShort(taskSecs(t)):''}</span></button>`;};
-  modal(`<h3>${tr('Andere Aufgabe vorziehen','Pull another task forward')}</h3><div class="small" style="margin-bottom:10px">${tr('Die aktuelle Aufgabe wird pausiert und kommt direkt danach dran.','The current task is paused and comes right after.')}</div>
+  modal(`<h3>${tr('Andere Aufgabe vorziehen','Pull another task forward')}${infoTip('Die aktuelle Aufgabe wird pausiert und kommt direkt danach dran.','The current task is paused and comes right after.')}</h3>
   <form id="fp-new" data-cur="${curId}"><div class="fp-new"><input name="t" data-hashsug placeholder="${tr('Neue Aufgabe, die jetzt dran ist…','New task to do now…')}" maxlength="200" autocomplete="off" enterkeyhint="go"><button class="btn gold" type="submit">${tr('Los','Go')}</button></div>
   <div class="seg wrapseg fp-goals">${[...activeGoals(),NONE()].map(g=>`<button type="button" class="${g.id==='_none'?'on':''}" data-a="fp-goal" data-v="${g.id}"><i class="dot" style="background:${g.color};display:inline-block;margin-right:6px"></i>${esc(g.name)}</button>`).join('')}</div></form>
   ${q.length?`<div class="picklbl">${tr('Heute','Today')}</div>${q.map(row).join('')}`:`<div class="small" style="margin:6px 0">${tr('Heute ist sonst nichts geplant.','Nothing else is planned for today.')}</div>`}
@@ -2409,7 +2407,7 @@ function logSection(days,part){
   let h0=8,h1=20;
   perDay.flat().forEach(x=>{const a=(x.a-x.s0)/3600000,b=(x.b-x.s0)/3600000;h0=Math.min(h0,Math.floor(a));h1=Math.max(h1,Math.ceil(b));});
   const PX=36,H=(h1-h0)*PX,ds=+P().dayStart||0;
-  let h=`<div class="small" style="margin:14px 0 10px">${tr('Kein Plan, sondern ein Protokoll: wann du wirklich woran gearbeitet hast.','Not a plan but a record: when you actually worked on what.')}</div>`;
+  let h=`<div style="height:12px"></div>`;
   if(!perDay.flat().length){h+=`<div class="card small">${tr('Diese Woche lief noch kein Timer. Sobald du mit ▶ an einer Aufgabe arbeitest, siehst du hier, wann du woran gearbeitet hast.','No timer ran this week yet. Once you work on a task with ▶, you’ll see here when you worked on what.')}</div>`;}
   else{
   h+=`<div class="card tl-wrap"><div class="tl"><div></div>`;
@@ -2514,7 +2512,7 @@ function viewReview(){
   let h=`<div class="pagehead"><h1>${tr('Rückblick','Review')} </h1><div class="exbar"><span class="small">⤓ ${tr('Export','Export')}</span><button class="pchip" data-a="xport" data-v="work">${tr('Arbeitszeiten','Work time')}</button><button class="pchip" data-a="xport" data-v="pres">${tr('Anwesenheit','Attendance')}</button></div><div class="navbtns"><span class="lbl">${revOff===0?tr('Diese Woche','This week'):revOff===-1?tr('Letzte Woche','Last week'):rangeLabel(days)}</span><button class="icon" data-a="rev" data-d="-1">${I.chev(-1)}</button><button class="btn ghost sm" data-a="rev" data-d="0">${tr('Aktuell','Current')}</button><button class="icon" data-a="rev" data-d="1">${I.chev(1)}</button></div></div>`;
   h+=presYear();
   h+=logSection(days,'done');
-  h+=`<div class="row msec-h"><h2>${tr('So lief deine Woche','How your week went')}</h2><span class="sp"></span><button class="pchip" data-a="xport" data-v="work">⤓ ${tr('Arbeitszeiten exportieren','Export work time')}</button></div>`;
+  h+=`<div class="row msec-h"><h2>${tr('So lief deine Woche','How your week went')}${infoTip('Kein Plan, sondern ein Protokoll: wann du wirklich woran gearbeitet hast.','Not a plan but a record of when you actually worked on what.')}</h2><span class="sp"></span><button class="pchip" data-a="xport" data-v="work">⤓ ${tr('Arbeitszeiten exportieren','Export work time')}</button></div>`;
   h+=`<div class="stats"><div class="card stat"><div class="v" style="color:var(--gold)">${fmtShort(qW)}</div><div class="k">${tr('Projekt-Stunden','Project hours')}${tgtSum?tr(' von ',' of ')+fmtShort(tgtSum):''}</div>${qP||qW?`<div class="trend ${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} ${fmtShort(Math.abs(diff))} ${tr('zur Vorwoche','vs last week')}</div>`:''}</div><div class="card stat"><div class="v">${doneT.length}</div><div class="k">${tr('erledigt','done')}</div></div><div class="card stat"><div class="v">${fmtShort(oW)}</div><div class="k">${tr('Sonstiges','Other')}</div></div></div>`;
   const per=days.map(d=>goals.map(g=>({g,s:secsOn(g.id,dkey(d))})));
   const max=Math.max(3600,...per.map(p=>p.reduce((a,x)=>a+x.s,0)));
@@ -2542,8 +2540,8 @@ function viewSettings(){
   h+=`<div class="card set"><h3>${tr('Profil','Profile')}</h3><div class="prof"><div class="avatar big">${avatarInner()}<span class="sd ${syncStateFn()}"></span></div>
     <div class="f"><input data-profile="name" maxlength="40" placeholder="${tr('Dein Name','Your name')}" value="${esc(pr.name||'')}">
     <div class="row" style="flex-wrap:wrap"><label class="btn ghost sm" style="cursor:pointer">${tr('Bild wählen','Choose picture')}<input type="file" id="avatar-file" accept="image/*" style="display:none"></label>${pr.avatar?`<button class="btn ghost sm" data-a="avatar-remove">${tr('Bild entfernen','Remove picture')}</button>`:''}</div>
-    <div class="statusline" id="statusline">${statusLine()}</div></div></div>
-    <div class="small" style="margin-top:10px">${tr('Name und Bild werden mit deinen Daten gespeichert. Am Punkt neben deinem Bild siehst du, ob alles geladen ist: grün = synchronisiert, grau = nur auf diesem Gerät, rot = Problem.','Name and picture are saved with your data. The dot next to your picture shows whether everything is loaded: green = synced, grey = this device only, red = problem.')}</div></div>`;
+    <div class="statusline" id="statusline">${statusLine()}</div>${infoTip('Name und Bild werden mit deinen Daten gespeichert. Am Punkt neben deinem Bild siehst du, ob alles geladen ist: grün = synchronisiert, grau = nur auf diesem Gerät, rot = Problem.','Name and picture are saved with your data. The dot next to your picture shows whether everything is loaded: green = synced, grey = this device only, red = problem.')}</div></div>
+</div>`;
   h+=`<div class="card set"><h3>${tr('Darstellung','Appearance')}</h3>
     <div class="row2"><div class="l"><b>${tr('Design','Theme')}</b></div>${seg('theme',[['system',tr('System','System')],['light',tr('Hell','Light')],['dark',tr('Dunkel','Dark')]],p.theme)}</div>
     <div class="row2"><div class="l"><b>${tr('Sprache','Language')}</b></div>${seg('lang',[['de','Deutsch'],['en','English']],lang())}</div>
@@ -2661,6 +2659,7 @@ function viewHelp(){
 // ================= Dialoge =================
 document.addEventListener('mousedown',e=>{window._mdDownBg=e.target&&e.target.classList&&e.target.classList.contains('modal-bg')?e.target:null;},true);
 document.addEventListener('touchstart',e=>{window._mdDownBg=e.target&&e.target.classList&&e.target.classList.contains('modal-bg')?e.target:null;},{capture:true,passive:true});
+function infoTip(de,en){const t=tr(de,en).replace(/<[^>]+>/g,'');return `<span class="info" tabindex="0" role="note" aria-label="${esc(t)}" data-tip="${esc(t)}">i</span>`;}
 function modal(html){$('#modal-root').innerHTML=`<div class="modal-bg" data-a="close-bg"><div class="modal">${html}</div></div>`;const i=$('#modal-root input:not([type=file])');if(i&&!('ontouchstart' in window))setTimeout(()=>i.focus(),50);}
 function closeModal(){const nb=document.querySelector('#modal-root [data-ned-body^="n:"]');if(nb)nedCommit(nb);if(nb){const nid=nb.dataset.nedBody.slice(2);const n=S.notes.find(x=>x.id===nid);if(n&&!notePlain(n.html||'').trim()){S.notes=S.notes.filter(x=>x!==n);save();}}$('#modal-root').innerHTML='';if(nb&&tab==='notizen')setTimeout(render,0);if(celebrateQueue){const h=celebrateQueue;celebrateQueue=null;modal(h);}}
 let editColor=COLORS[0];
@@ -3074,14 +3073,13 @@ function daySeg(cur,act){const tk=todayKey();const o=[['',tr('Ablage','Backlog')
   return `<div class="seg wrapseg">${o.map(([k,l])=>`<button type="button" class="${(cur||'')===k?'on':''}" data-a="${act}" data-v="${k}">${l}</button>`).join('')}${dateInput(`data-a-date="${act}"`,known?"":(cur||""),{min:act==="qc-day"?tk:"",cls:"inseg"})}</div>`;}
 function renderQC(text){
   const n=text.split('\n').filter(l=>l.trim()).length;
-  modal(`<h3>${tr('Schnell erfassen','Quick capture')}</h3><form id="qc-form">
+  modal(`<h3>${tr('Schnell erfassen','Quick capture')}${infoTip('„heute“, „morgen“, „fr“ oder ein Datum wie „3.12.“ plant ein, „#“ zeigt deine Projekte, „#wort“ wird ein Tag, „!“ bis „!!!“ setzt die Priorität. Am Anfang oder Ende der Zeile.','“today”, “tomorrow”, “fri” or a date like “3.12.” schedules, “#” shows your goals and projects, “#word” becomes a tag, “!” to “!!!” sets priority. At the start or end of the line.')}</h3><form id="qc-form">
   <textarea name="t" rows="3" data-hashsug enterkeyhint="done" placeholder="${tr('Was ist zu tun? Eine Zeile pro Aufgabe.','What needs doing? One line per task.')}">${esc(text)}</textarea>
   <div class="row" style="margin-top:6px;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost sm" data-a="qc-paste">${tr('Aus Zwischenablage','From clipboard')}</button>${QC.notes?'':`<button type="button" class="btn ghost sm" data-a="qc-note">+ ${tr('Notiz','Note')}</button>`}</div>
   <div class="qcpv"></div>
   ${QC.notes!==''?`<label>${tr('Notiz','Note')}</label><textarea name="n" rows="3">${esc(QC.notes)}</textarea>`:''}
   <label>${tr('Wann','When')}</label>${daySeg(QC.day,'qc-day')}
   <label>${tr('Projekt','Project')}</label>${goalSeg(QC.g,'qc-goal')}
-  <div class="small" style="margin-top:10px;line-height:1.45;color:var(--muted)">${tr('Tipp: „heute“, „morgen“, „fr“ oder ein Datum wie „3.12.“ plant ein, „#“ zeigt deine Projekte, „#wort“ wird ein Tag, „!“ bis „!!!“ setzt die Priorität. Am Anfang oder Ende der Zeile.','Tip: “today”, “tomorrow”, “fri” or a date like “3.12.” schedules, “#” shows your goals and projects, “#word” becomes a tag, “!” to “!!!” sets priority. At the start or end of the line.')}</div>
   <div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-a="close">${tr('Abbrechen','Cancel')}</button><button class="btn gold" type="submit">${tr('Speichern','Save')}</button></div></form>`);
   const ta=$('#qc-form [name=t]');if(ta){setTimeout(()=>{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);},60);}
 }
@@ -3104,8 +3102,7 @@ function renderTE(){
   modal(`<h3>${tr('Aufgabe bearbeiten','Edit task')}</h3><form id="te-form">
   <label>${tr('Aufgabe','Task')}</label><input name="title" maxlength="140" required value="${esc(TE.title)}">
   ${refField(TE.ref,tr('z. B. Ticket- oder Aufgaben-Nr.','e.g. ticket or task no.'))}
-  ${TE.done&&!t.ongoing?'':`<label>${tr('Art','Type')}</label><div class="seg wrapseg">${[['normal',tr('Normal','Normal')],['ongoing','↻ '+tr('Laufend','Ongoing')],['rec',ICO_REP+' '+tr('Wiederkehrend','Recurring')]].map(([k,l])=>`<button type="button" class="${TE.kind===k?'on':''}" data-a="te-kind" data-v="${k}">${l}</button>`).join('')}</div>
-  ${TE.kind==='ongoing'?`<div class="small" style="margin-top:6px;line-height:1.5">${tr('Ohne Termin und ohne Abhaken. Du buchst immer wieder Zeit darauf. Sie steht unter Heute → ↻ Laufend und ganz oben beim Nachtragen.','No date and no checking off. You keep booking time on it. It sits under Today → ↻ Ongoing and at the top when adding time.')}${TE.done?'':`<br><span class="small">${tr('Diese Woche: ','This week: ')}<b>${fmtDur(weekSecsTask(t))}</b></span>`}</div>`:''}
+  ${TE.done&&!t.ongoing?'':`<label>${tr('Art','Type')}${infoTip('Laufend: Ohne Termin und ohne Abhaken. Du buchst immer wieder Zeit darauf. Sie steht unter Heute → ↻ Laufend und ganz oben beim Nachtragen. Wiederkehrend: kommt nach Plan immer wieder, z. B. jeden Montag oder am letzten Arbeitstag im Monat.','Ongoing: No date and no checking off. You keep booking time on it. It sits under Today → ↻ Ongoing and at the top when adding time. Recurring: comes back on a schedule.')}</label><div class="seg wrapseg">${[['normal',tr('Normal','Normal')],['ongoing','↻ '+tr('Laufend','Ongoing')],['rec',ICO_REP+' '+tr('Wiederkehrend','Recurring')]].map(([k,l])=>`<button type="button" class="${TE.kind===k?'on':''}" data-a="te-kind" data-v="${k}">${l}</button>`).join('')}</div>
   ${TE.kind==='rec'?recEditor():''}`}
   ${TE.kind==='ongoing'?(TE.done?`<button type="button" class="btn ghost sm" data-a="og-resume" style="margin-top:8px">↻ ${tr('Wieder aufnehmen','Resume')}</button>`:`<button type="button" class="btn ghost sm" data-a="og-end" style="margin-top:8px">■ ${tr('Beenden','End')}</button>`):''}
   ${TE.kind==='ongoing'?'':TE.kind==='rec'&&!TE.done?`<div class="small" style="margin-top:8px">${tr('Aktuell eingeplant: ','Currently planned: ')}<b>${t.rec&&t.date?dayLabelFull(t.date<todayKey()?todayKey():t.date):tr('wird beim Speichern berechnet','set when saving')}</b></div>`:TE.done?`<label>${tr('Erledigt am','Done on')}</label><div class="row" style="gap:8px;align-items:center"><span class="dchip" style="font-size:13px;padding:5px 10px">${dayLabel(t.doneOn||todayKey())}</span><button type="button" class="btn ghost sm" data-a="te-doneday">${tr('Ändern','Change')}</button><button type="button" class="btn ghost sm" data-a="reopen" data-t="${t.id}">${tr('Wieder öffnen','Reopen')}</button></div>`:`<label>${tr('Wann','When')}</label>${daySeg(TE.date,'te-day')}<button type="button" class="btn ghost sm" data-a="te-doneday" style="margin-top:8px">✓ ${tr('Schon erledigt…','Already done…')}</button>`}
