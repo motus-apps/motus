@@ -2616,6 +2616,8 @@ function viewHelp(){
 }
 
 // ================= Dialoge =================
+document.addEventListener('mousedown',e=>{window._mdDownBg=e.target&&e.target.classList&&e.target.classList.contains('modal-bg')?e.target:null;},true);
+document.addEventListener('touchstart',e=>{window._mdDownBg=e.target&&e.target.classList&&e.target.classList.contains('modal-bg')?e.target:null;},{capture:true,passive:true});
 function modal(html){$('#modal-root').innerHTML=`<div class="modal-bg" data-a="close-bg"><div class="modal">${html}</div></div>`;const i=$('#modal-root input:not([type=file])');if(i&&!('ontouchstart' in window))setTimeout(()=>i.focus(),50);}
 function closeModal(){const nb=document.querySelector('#modal-root [data-ned-body^="n:"]');if(nb)nedCommit(nb);$('#modal-root').innerHTML='';if(nb&&tab==='notizen')setTimeout(render,0);if(celebrateQueue){const h=celebrateQueue;celebrateQueue=null;modal(h);}}
 let editColor=COLORS[0];
@@ -2668,7 +2670,7 @@ document.addEventListener('click',e=>{
   const nb=e.target.closest('nav button');if(nb){setTab(nb.dataset.tab);return;}
   const el=e.target.closest('[data-a]');if(!el)return;
   const a=el.dataset.a,gid=el.dataset.g,tid=el.dataset.t;
-  if(a==='close-bg'&&e.target!==el)return;
+  if(a==='close-bg'&&(e.target!==el||window._mdDownBg!==el))return;
   const tk=todayKey();
   const T=()=>S.tasks.find(x=>x.id===tid);
   switch(a){
