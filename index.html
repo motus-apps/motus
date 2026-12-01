@@ -1312,6 +1312,16 @@ html[data-theme=dark] .qt-bg{stroke:rgba(0,0,0,.12)}html[data-theme=dark] .qt-fg
 .nlist{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:480px){.nlist{grid-template-columns:1fr}}
 .nlist,.abl-in{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important}
 @media (max-width:540px){.nlist,.abl-in{grid-template-columns:1fr!important}}
+
+/* Aufgabe bearbeiten: Fußleiste wie im Zettel */
+.modal .actions.mfoot{gap:4px;align-items:center;flex-wrap:nowrap;padding-top:10px;box-shadow:0 -10px 18px -14px rgba(0,0,0,.3)}
+.mfoot .nm-act{color:var(--text)}
+.mfoot .nm-act.del:hover{color:var(--danger);background:rgba(184,92,92,.1)}
+.mf-cancel{height:38px;padding:0 14px;border-radius:99px;border:0;background:transparent;color:var(--text);opacity:.65;font-weight:600;font-size:14px;cursor:pointer;transition:opacity .15s,background .15s}
+.mf-cancel:hover{opacity:1;background:rgba(0,0,0,.06)}
+html[data-theme=dark] .mf-cancel:hover{background:rgba(255,255,255,.08)}
+.mfoot .nm-done{margin-left:2px;box-shadow:0 4px 12px -4px rgba(0,0,0,.35)}
+@media (max-width:560px){.mfoot .nm-act span{display:none}.mfoot .nm-act{width:40px;justify-content:center;padding:0}}
 </style>
 </head>
 <body>
@@ -3194,8 +3204,8 @@ function renderTE(){
   <label>${tr('Tags','Tags')}</label><div class="tagedit">${TE.tags.map(x=>`<button type="button" class="tag on" data-a="te-rmtag" data-v="${esc(x)}">#${esc(x)} ✕</button>`).join('')}<input name="tagin" placeholder="${tr('#neu','#new')}" autocomplete="off" enterkeyhint="done"></div>
   ${(()=>{const sug=allTags().filter(x=>!TE.tags.includes(x)).slice(0,8);return sug.length?`<div class="tagsug">${sug.map(x=>`<button type="button" class="tag" data-a="te-addtag" data-v="${esc(x)}">+ #${esc(x)}</button>`).join('')}</div>`:'';})()}
   <label>${tr('Notizen','Notes')}</label>${noteEditor('te',TE.notes,tr('Details, Links, Checklisten…','Details, links, checklists…'))}<div id="te-lk">${linkRow({id:'te',title:'',notes:TE.notes})}</div>
-  ${s>=60?`<div class="small" style="margin-top:8px">${tr('Bisher erfasst: ','Tracked so far: ')}${fmtDur(s)}</div>`:''}<button type="button" class="btn ghost sm" data-a="te-time" style="margin-top:10px">⏱ ${tr('Zeit nachtragen','Add time')}</button>${sessionLog(t)}
-  <div class="actions"><button type="button" class="btn danger" data-a="te-del">${tr('Löschen','Delete')}</button><span class="sp"></span><button type="button" class="btn ghost" data-a="close">${tr('Abbrechen','Cancel')}</button><button class="btn" type="submit">${tr('Speichern','Save')}</button></div></form>`);
+  ${s>=60?`<div class="small" style="margin-top:8px">${tr('Bisher erfasst: ','Tracked so far: ')}${fmtDur(s)}</div>`:''}${sessionLog(t)}
+  <div class="actions mfoot"><button type="button" class="nm-act" data-a="te-time" title="${tr('Zeit nachtragen','Add time')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><span>${tr('Zeit nachtragen','Add time')}</span></button><button type="button" class="nm-act del" data-a="te-del" title="${tr('Löschen','Delete')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>${tr('Löschen','Delete')}</span></button><span class="sp"></span><button type="button" class="mf-cancel" data-a="close">${tr('Abbrechen','Cancel')}</button><button class="nm-done" type="submit">${tr('Speichern','Save')}</button></div></form>`);
 }
 
 function recEditor(){const r=TE.rec,W=WD_SHORT();const T=[['daily',tr('Täglich','Daily')],['workdays',tr('Werktags','Weekdays')],['weekly',tr('Wöchentlich','Weekly')],['monthDay',tr('Monatl. Tag','Monthly date')],['monthNth',tr('Monatl. Wochentag','Monthly weekday')]];
