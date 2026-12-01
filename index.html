@@ -1279,6 +1279,13 @@ h2 .info{width:15px;height:15px;font-size:10px}
 .nrow-ck{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .nrow-pin{color:var(--muted);display:inline-flex}
 .nrow-d{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.pjsec-t{cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:0;margin-bottom:8px}
+.pjsec-chev{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 10px 3px 2px;transition:transform .15s;opacity:.6}
+.pjsec-h.closed .pjsec-chev{transform:rotate(-45deg);margin-bottom:0}
+.pjsec-t:hover{color:var(--text)}
+.pjsec-h.closed{margin-bottom:6px}
+.pjsec-b[hidden]{display:none}
+.pjsec-t{gap:6px}.pjsec-chev{margin-right:4px}
 </style>
 </head>
 <body>
@@ -2170,6 +2177,9 @@ function projPath(g,big){
 }
 function dueText(g){if(!g.due||g.completed)return '';const tk=todayKey();const days=Math.round((parseKey(g.due)-parseKey(tk))/864e5);const dt=parseKey(g.due).toLocaleDateString(LOC(),{day:'numeric',month:'short'});
   if(days>1)return tr(`bis ${dt} · noch ${days} Tage`,`due ${dt} · ${days} days left`);if(days===1)return tr(`bis morgen (${dt})`,`due tomorrow (${dt})`);if(days===0)return tr('bis heute','due today');return tr(`geplant war ${dt}`,`was planned for ${dt}`);}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.pjsec-t .info'))e.stopPropagation();},true);
+function pjClosed(k){return !!((S.meta.pjc||{})[k]);}
+function pjHead(k,inner,right){const c=pjClosed(k);return `<div class="row msec-h pjsec-h ${c?'closed':''}"><h2 class="pjsec-t" data-a="pjsec" data-v="${k}" role="button" tabindex="0" aria-expanded="${!c}"><span class="pjsec-chev"></span>${inner}</h2><span class="sp"></span>${c?'':(right||'')}</div><div class="pjsec-b" ${c?'hidden':''}>`;}
 function viewProject(g){
   const wk=weekOf(0).reduce((a,d)=>a+secsOn(g.id,dkey(d)),0),tgt=(g.target||0)*3600,tot=totalSecs(g.id);
   const ogs=S.tasks.filter(t=>t.goalId===g.id&&isOngoing(t));const open=S.tasks.filter(t=>t.goalId===g.id&&!t.done&&!t.ongoing).sort((a,b)=>(a.date?0:1)-(b.date?0:1)||(a.date||'').localeCompare(b.date||'')||byOrder(a,b));
@@ -2181,15 +2191,17 @@ function viewProject(g){
     ${g.archived?'':`<div class="quick"><button class="btn ghost sm" data-a="tm-goalopen" data-g="${g.id}">⏱ ${tr('Zeit nachtragen','Add time')}</button><span class="sp"></span><button class="btn ghost sm" data-a="proj-wait" data-g="${g.id}">${g.waiting?'▶ '+tr('Weiter','Resume'):'⏸ '+tr('Wartet','Waiting')}</button><button class="btn gold sm" data-a="ask-complete" data-g="${g.id}">✓ ${tr('Abschließen','Complete')}</button></div>`}
     <div class="row small" style="margin-top:10px;justify-content:space-between;flex-wrap:wrap"><span>${tr('Diese Woche','This week')} <b style="color:var(--text)">${fmtDur(wk)}</b>${tgt?tr(' von ',' of ')+g.target+' h':''}</span><span>${tr('insgesamt','total')} <b style="color:var(--text)">${fmtDur(tot)}</b></span></div>${tgt&&!g.archived?`<div class="bar"><i style="width:${Math.min(100,wk/tgt*100)}%;background:${g.color}"></i></div>`:''}</div>`;
   }
-  h+=`<h2>${(isProj(g)?tr('Projektbeschreibung','Project description'):tr('Beschreibung','Description'))}</h2><div class="card fnotes">${projNoteEdit?`${noteEditor('g:'+g.id,g.notes||'',tr('Teams-Kanal, Ordner, Ansprechpartner, Checklisten…','Teams channel, folder, contacts, checklists…'))}<div style="text-align:right;margin-top:6px"><button class="btn ghost sm" data-a="pnote-done">${tr('Fertig','Done')}</button></div>`:`<div class="notes-view ${g.notes?'':'empty'}" data-a="pnote-edit">${g.notes?renderNote(g.notes,'g:'+g.id):tr('Teams-Kanal, Ordner, Ansprechpartner, Kunden-Mail… (antippen)','Teams channel, folder, contacts, client email… (tap)')}</div>`}</div>`;
+  h+=`${pjHead('desc',(isProj(g)?tr('Projektbeschreibung','Project description'):tr('Beschreibung','Description')))}<div class="card fnotes">${projNoteEdit?`${noteEditor('g:'+g.id,g.notes||'',tr('Teams-Kanal, Ordner, Ansprechpartner, Checklisten…','Teams channel, folder, contacts, checklists…'))}<div style="text-align:right;margin-top:6px"><button class="btn ghost sm" data-a="pnote-done">${tr('Fertig','Done')}</button></div>`:`<div class="notes-view ${g.notes?'':'empty'}" data-a="pnote-edit">${g.notes?renderNote(g.notes,'g:'+g.id):tr('Teams-Kanal, Ordner, Ansprechpartner, Kunden-Mail… (antippen)','Teams channel, folder, contacts, client email… (tap)')}</div>`}</div>`;
+  h+='</div>';
   {const zs=S.notes.filter(n=>n.goalId===g.id&&!n.del&&!n.arch).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.upd||b.created)-(a.upd||a.created));
-   h+=`<div class="row msec-h"><h2>${tr('Notizen','Notes')} <span class="small">${zs.length||''}</span>${infoTip('Zettel aus dem Bereich Notizen, die hier zugeordnet sind. Neue Notizen hier werden automatisch zugeordnet.','Notes assigned here.')}</h2><span class="sp"></span><button class="pchip" data-a="pj-note" data-g="${g.id}">+ ${tr('Notiz','Note')}</button></div>`;
-   h+=zs.length?`<div class="nlist">${zs.map(noteRow).join('')}</div>`:`<div class="small" style="margin:-2px 2px 14px">${tr('Noch keine Notizen zu diesem Projekt.','No notes for this project yet.')}</div>`;}
-  h+=`<h2>${tr('Aufgaben','Tasks')} <span class="small">${open.length} ${tr('offen','open')}</span>${infoTip('Landet in der Ablage. „morgen“, „fr“, „#tag“ und „!!“ gehen auch hier.','Goes to the backlog. “tomorrow”, “fri”, “#tag” and “!!” work here too.')}</h2>`;
+   h+=pjHead('notes',`${tr('Notizen','Notes')} <span class="small">${zs.length||''}</span>${infoTip('Zettel aus dem Bereich Notizen, die hier zugeordnet sind. Neue Notizen hier werden automatisch zugeordnet.','Notes assigned here.')}`,`<button class="pchip" data-a="pj-note" data-g="${g.id}">+ ${tr('Notiz','Note')}</button>`);
+   h+=zs.length?`<div class="nlist">${zs.map(noteRow).join('')}</div>`:`<div class="small" style="margin:-2px 2px 14px">${tr('Noch keine Notizen zu diesem Projekt.','No notes for this project yet.')}</div>`;h+='</div>';}
+  h+=pjHead('tasks',`${tr('Aufgaben','Tasks')} <span class="small">${open.length} ${tr('offen','open')}</span>${infoTip('Landet in der Ablage. „morgen“, „fr“, „#tag“ und „!!“ gehen auch hier.','Goes to the backlog. “tomorrow”, “fri”, “#tag” and “!!” work here too.')}`);
   if(!g.archived)h+=`<form class="pj-add" data-padd="${g.id}"><input placeholder="${tr('Neue Aufgabe für dieses Projekt…','New task for this project…')}" maxlength="200" autocomplete="off"><button class="btn" type="submit">+</button></form>`;
   if(ogs.length)h+=`<div class="picklbl" style="margin:4px 2px 6px">↻ ${tr('Laufend','Ongoing')}</div><div class="plist">${ogs.map(t=>{const run=S.running&&S.running.taskId===t.id,ws=weekSecsTask(t);return `<div class="lrow ${run?'running':''}" style="border-left-color:${g.color}"><div class="tt" data-a="edit-task" data-t="${t.id}">${refL(t)}<div class="t1">${esc(titleText(t))}</div><div class="meta"><span>${tr('diese Woche','this week')} ${ws>=60?fmtShort(ws):'–'}</span></div></div><button class="icon ${run?'on':'play'}" data-a="${run?'stop':'play'}" data-t="${t.id}">${run?I.pause():I.play()}</button></div>`;}).join('')}</div>`;
   h+=`<div class="plist">${open.map(t=>listRow(t,{noGoal:true,showDate:true})).join('')||`<div class="card small">${tr('Noch keine offenen Aufgaben.','No open tasks yet.')}</div>`}</div>`;
   if(done.length)h+=`<details class="pdone"><summary>${tr('Erledigt','Done')} (${done.length})</summary><div class="plist">${done.map(t=>listRow(t)).join('')}</div></details>`;
+  h+='</div>';
   return h;
 }
 
@@ -3215,7 +3227,7 @@ Object.assign(EXTRA_ACTIONS,{
   'ned'(el){nedCmd(el);},
   'ck-toggle'(el){ckToggle(el.dataset.k,+el.dataset.i);},
 });
-Object.assign(EXTRA_ACTIONS,{'pj-note'(el){const n=newNote('');n.goalId=el.dataset.g;save();noteModal(n.id);},'rev-score'(el){const w=el.dataset.w,v=+el.dataset.v;S.reviews[w]=S.reviews[w]||{};if(S.reviews[w].score===v)delete S.reviews[w].score;else S.reviews[w].score=v;S.reviews[w].upd=Date.now();save();const y=window.scrollY;render();window.scrollTo(0,y);},
+Object.assign(EXTRA_ACTIONS,{'pjsec'(el){S.meta.pjc=S.meta.pjc||{};const k=el.dataset.v;S.meta.pjc[k]=!S.meta.pjc[k];save();const y=window.scrollY;render();window.scrollTo(0,y);},'pj-note'(el){const n=newNote('');n.goalId=el.dataset.g;save();noteModal(n.id);},'rev-score'(el){const w=el.dataset.w,v=+el.dataset.v;S.reviews[w]=S.reviews[w]||{};if(S.reviews[w].score===v)delete S.reviews[w].score;else S.reviews[w].score=v;S.reviews[w].upd=Date.now();save();const y=window.scrollY;render();window.scrollTo(0,y);},
   'rev-goto'(el){const w=el.dataset.w;const cur=dkey(weekOf(0)[0]);revOff=Math.round((parseKey(w)-parseKey(cur))/(7*864e5));render();setTimeout(()=>{const h=[...document.querySelectorAll('#view h2')].find(x=>x.textContent.startsWith(tr('Reflexion','Reflection')));h&&h.scrollIntoView({behavior:'smooth',block:'start'});},50);},
   'fab-toggle'(){document.body.classList.contains('fab-on')?fabClose():fabOpen();},'fab-close'(){fabClose();},
   'fab-task'(){fabClose();quickAdd('');},'fab-time'(){fabClose();timeModal();},
