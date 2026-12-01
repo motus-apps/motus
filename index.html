@@ -1209,6 +1209,27 @@ html[data-theme=dark] .nm-done{background:rgba(255,255,255,.9);color:#1b1f1a}
 .colors{align-items:center}
 .colors label.cpick{margin:0!important;display:inline-flex!important;flex:none;align-self:center}
 .colors label.cpick{align-self:stretch;height:auto;width:auto;aspect-ratio:1;min-width:30px}
+/* Anwesenheit: ausgeklappte Einträge stimmiger */
+.pres2 .pres2-det,.pres2.quiet .pres2-det{background:rgba(255,255,255,.9)!important;color:#1c2a22!important;border:1px solid rgba(0,0,0,.05);box-shadow:0 6px 22px rgba(20,40,30,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:14px 14px 10px;border-radius:16px}
+.pres2 .ptl-bar{height:8px;border-radius:99px;background:rgba(28,42,34,.07)}
+.pres2 .ptl-bar i{background:#3f9a62;border-radius:99px}
+.pres2 .ptl-bar i.run{background:linear-gradient(90deg,#3f9a62,#7cc79a)}
+.pres2 .ptl-ticks span{color:rgba(28,42,34,.45)}
+.pres2 .prow,.pres2.quiet .prow{background:transparent!important;border-left:3px solid #3f9a62;border-radius:0 10px 10px 0;transition:background .15s}
+.pres2 .prow:hover{background:rgba(63,154,98,.07)!important}
+.pres2 .prow.run{background:rgba(63,154,98,.08)!important}
+.pres2 .prow + .prow{margin-top:4px}
+.pres2 .prow-main,.pres2 .prow-t,.pres2.quiet .prow-main,.pres2.quiet .prow-t{color:#1c2a22!important}
+.pres2 .prow-main b{font-weight:700}
+.pres2 .prow-x{color:rgba(28,42,34,.4)}
+.pres2 .pres2-det .pchip.add,.pres2.quiet .pres2-det .pchip.add{background:transparent!important;border:1px dashed rgba(28,42,34,.2);color:rgba(28,42,34,.7)!important}
+.pres2 .pres2-det .pchip.add:hover{border-color:#3f9a62;color:#1c2a22!important}
+html[data-theme=dark] .pres2 .pres2-det,html[data-theme=dark] .pres2.quiet .pres2-det,.pres2.ph-night .pres2-det{background:rgba(18,30,26,.9)!important;color:#eef0ea!important;border-color:rgba(255,255,255,.07);box-shadow:0 6px 22px rgba(0,0,0,.3)}
+html[data-theme=dark] .pres2 .prow-main,html[data-theme=dark] .pres2 .prow-t,html[data-theme=dark] .pres2.quiet .prow-main,html[data-theme=dark] .pres2.quiet .prow-t,.pres2.ph-night .prow-main,.pres2.ph-night .prow-t{color:#eef0ea!important}
+html[data-theme=dark] .pres2 .ptl-bar,.pres2.ph-night .ptl-bar{background:rgba(255,255,255,.09)}
+html[data-theme=dark] .pres2 .ptl-ticks span,.pres2.ph-night .ptl-ticks span{color:rgba(238,240,234,.45)}
+html[data-theme=dark] .pres2 .pres2-det .pchip.add,.pres2.ph-night .pres2-det .pchip.add{border-color:rgba(255,255,255,.2);color:rgba(238,240,234,.75)!important}
+html[data-theme=dark] .pres2 .prow-x{color:rgba(238,240,234,.45)}
 </style>
 </head>
 <body>
