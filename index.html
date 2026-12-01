@@ -2203,7 +2203,7 @@ function renderTM(){
     <button type="button" class="pickrow tm-new" data-a="tm-newtask" style="${TM.q.trim()?'':'display:none'}"><span class="dot" style="background:var(--gold)"></span><span class="pt">+ „<span class="tm-newt">${esc(TM.q.trim())}</span>“ ${tr('als neue Aufgabe','as new task')}${TM.gf?' · '+esc((goal(TM.gf)||{}).name||''):''}</span></button>`;}
   const ready=!!t;
   const known=[tk,yk].includes(TM.day);
-  modal(`${TM.back||TM.gf?'':`<div class="seg qctabs"><button type="button" data-a="qc-open">${tr('Aufgabe','Task')}</button><button type="button" class="on">${tr('Zeit nachtragen','Add time')}</button></div>`}<h3>${tr('Zeit nachtragen','Add time')}${TM.gf?' · '+esc((goal(TM.gf)||{}).name||''):''}</h3><form id="tm-form">
+  modal(`<h3>${tr('Zeit nachtragen','Add time')}${TM.gf?' · '+esc((goal(TM.gf)||{}).name||''):''}</h3><form id="tm-form">
   <label>${tr('Wofür?','For what?')}</label>${who}
   ${ready?`<label>${tr('Tag','Day')}</label><div class="seg wrapseg"><button type="button" class="${TM.day===tk?'on':''}" data-a="tm-day" data-v="${tk}">${tr('Heute','Today')}</button><button type="button" class="${TM.day===yk?'on':''}" data-a="tm-day" data-v="${yk}">${tr('Gestern','Yesterday')}</button>${dateInput("data-tm-date",known?"":TM.day,{max:tk,cls:"inseg"})}</div>
   <label>${tr('Wie?','How?')}</label><div class="seg"><button type="button" class="${TM.mode==='dur'?'on':''}" data-a="tm-mode" data-v="dur">${tr('Dauer','Duration')}</button><button type="button" class="${TM.mode==='range'?'on':''}" data-a="tm-mode" data-v="range">${tr('Von – bis','From – to')}</button></div>
@@ -3019,7 +3019,7 @@ function daySeg(cur,act){const tk=todayKey();const o=[['',tr('Ablage','Backlog')
   return `<div class="seg wrapseg">${o.map(([k,l])=>`<button type="button" class="${(cur||'')===k?'on':''}" data-a="${act}" data-v="${k}">${l}</button>`).join('')}${dateInput(`data-a-date="${act}"`,known?"":(cur||""),{min:act==="qc-day"?tk:"",cls:"inseg"})}</div>`;}
 function renderQC(text){
   const n=text.split('\n').filter(l=>l.trim()).length;
-  modal(`<div class="seg qctabs"><button type="button" class="on">${tr('Aufgabe','Task')}</button><button type="button" data-a="tm-open">${tr('Zeit nachtragen','Add time')}</button></div><h3>${tr('Schnell erfassen','Quick capture')}</h3><form id="qc-form">
+  modal(`<h3>${tr('Schnell erfassen','Quick capture')}</h3><form id="qc-form">
   <textarea name="t" rows="3" data-hashsug enterkeyhint="done" placeholder="${tr('Was ist zu tun? Eine Zeile pro Aufgabe.','What needs doing? One line per task.')}">${esc(text)}</textarea>
   <div class="row" style="margin-top:6px;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost sm" data-a="qc-paste">${tr('Aus Zwischenablage','From clipboard')}</button>${QC.notes?'':`<button type="button" class="btn ghost sm" data-a="qc-note">+ ${tr('Notiz','Note')}</button>`}</div>
   <div class="qcpv"></div>
