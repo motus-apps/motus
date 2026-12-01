@@ -1291,6 +1291,23 @@ h2 .info{width:15px;height:15px;font-size:10px}
 @media (max-width:520px){.revnav span{font-size:12px}}
 .toast .tbtn-main{background:rgba(255,255,255,.95);color:#16241c;border-color:transparent}
 .toast .tmsg{margin-right:2px}
+/* Schnellerfassung-Toast */
+.toast:has(.qtoast){padding:8px 8px 8px 12px;border-radius:14px;max-width:min(380px,calc(100vw - 32px));background:#1d2a22;color:#f2f0e8;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.qtoast{display:flex;align-items:center;gap:12px;min-width:0}
+.qt-ring{flex:none;transform:rotate(-90deg)}
+.qt-ring circle{fill:none;stroke-width:2.5}
+.qt-bg{stroke:rgba(255,255,255,.15)}
+.qt-fg{stroke:#f5c451;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;animation:qtring 5s linear forwards}
+@keyframes qtring{to{stroke-dashoffset:100}}
+.qt-mid{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.qt-mid b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qt-mid>span{font-size:11.5px;opacity:.6;white-space:nowrap}
+.qt-undo{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+.qt-undo:hover{opacity:1}
+.qt-open{flex:none;height:32px;padding:0 14px;border-radius:9px;border:0;background:#f5c451;color:#1d1a10;font-weight:700;font-size:13px;cursor:pointer}
+html[data-theme=dark] .toast:has(.qtoast){background:#f2efe6;color:#16241c}
+html[data-theme=dark] .qt-bg{stroke:rgba(0,0,0,.12)}html[data-theme=dark] .qt-fg{stroke:#c9961c}
+.toast .qt-open{background:#f5c451!important;color:#1d1a10!important;border:0!important;text-decoration:none!important}html[data-theme=dark] .toast .qt-open{background:#1d2a22!important;color:#f5c451!important}.toast .qt-undo{background:none!important;border:0!important;color:inherit!important;padding:0!important;font-weight:500!important}
 </style>
 </head>
 <body>
@@ -3152,7 +3169,8 @@ function saveQC(){
   closeModal();save();render();
   const days=[...new Set(lines.map(x=>x.day!==undefined?x.day:QC.day))];
   const where=days.length===1?(days[0]===null?tr('in der Ablage','in the backlog'):tr('für ','for ')+dayLabel(days[0])):tr('eingeplant','planned');
-  toast(`<span class="tmsg">${ids.length===1?tr('Aufgabe','Task'):ids.length+' '+tr('Aufgaben','tasks')} ${where}</span>${ids.length===1?`<button class="tbtn tbtn-main" data-a="qc-open-new" data-t="${ids[0]}">${tr('Öffnen','Open')}</button>`:''}<button class="tbtn" data-a="qc-undo" data-v="${ids.join(',')}">${tr('Rückgängig','Undo')}</button>`,5000);
+  {const one=ids.length===1;const t0=one?S.tasks.find(x=>x.id===ids[0]):null;const ttl=one?titleText(t0):`${ids.length} ${tr('Aufgaben','tasks')}`;
+   toast(`<div class="qtoast"><svg class="qt-ring" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="9.5" class="qt-bg"/><circle cx="12" cy="12" r="9.5" class="qt-fg" pathLength="100"/></svg><div class="qt-mid"><b>${esc(ttl)}</b><span><span class="qt-where">${where}</span> · <button class="qt-undo" data-a="qc-undo" data-v="${ids.join(',')}">${tr('Rückgängig','Undo')}</button></span></div>${one?`<button class="qt-open" data-a="qc-open-new" data-t="${ids[0]}">${tr('Öffnen','Open')}</button>`:''}</div>`,5000);}
 }
 // --- Bearbeiten ---
 const TE={};
