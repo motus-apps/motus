@@ -1322,6 +1322,22 @@ html[data-theme=dark] .qt-bg{stroke:rgba(0,0,0,.12)}html[data-theme=dark] .qt-fg
 html[data-theme=dark] .mf-cancel:hover{background:rgba(255,255,255,.08)}
 .mfoot .nm-done{margin-left:2px;box-shadow:0 4px 12px -4px rgba(0,0,0,.35)}
 @media (max-width:560px){.mfoot .nm-act span{display:none}.mfoot .nm-act{width:40px;justify-content:center;padding:0}}
+
+/* Tags farbig, ohne # */
+.tag.c{color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);font-weight:600;padding:1px 7px;border-radius:6px}
+.tag.c:hover{color:var(--tc);background:color-mix(in srgb,var(--tc) 22%,transparent)}
+.tag.c.sel{box-shadow:inset 0 0 0 1.5px var(--tc)}
+html[data-theme=dark] .tag.c{color:color-mix(in srgb,var(--tc) 70%,#fff);background:color-mix(in srgb,var(--tc) 24%,transparent)}
+.tagsug .tag.c{border:0;opacity:.75}.tagsug .tag.c:hover{opacity:1}
+.tchip{padding:0!important;gap:0;cursor:default}
+.tchip button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:3px 4px 3px 8px}
+.tchip .tc-x{padding:3px 7px 3px 3px;opacity:.6}.tchip .tc-x:hover{opacity:1}
+.tagpal{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.tagpal .small{margin-right:4px}
+.tp-c{width:22px;height:22px;border-radius:50%;border:0;background:var(--tc);cursor:pointer;padding:0;transition:transform .12s}
+.tp-c:hover{transform:scale(1.12)}
+.tp-c.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--tc)}
+.hero .tag.c{color:#fff;background:color-mix(in srgb,var(--tc) 45%,transparent)}
 </style>
 </head>
 <body>
@@ -2907,8 +2923,11 @@ const normTag=w=>String(w||'').replace(/^#/,'').toLowerCase().replace(/[^\p{L}\p
 const allTags=()=>{const m={};S.tasks.forEach(t=>(t.tags||[]).forEach(x=>m[x]=(m[x]||0)+1));return Object.keys(m).sort((a,b)=>m[b]-m[a]||a.localeCompare(b));};
 const tagOk=t=>!tagFilter||(t.tags||[]).includes(tagFilter);
 const prioMark=t=>t.prio?`<span class="prio" title="${tr('Priorität','Priority')}">${'!'.repeat(Math.min(3,t.prio))}</span>`:'';
-const tagsHtml=t=>(t.tags||[]).map(x=>`<button class="tag ${tagFilter===x?'on':''}" data-a="tagf" data-v="${esc(x)}">#${esc(x)}</button>`).join('');
-function tagBar(){return tagFilter?`<div class="tagbar"><span>${tr('Gefiltert nach','Filtered by')} <b>#${esc(tagFilter)}</b></span><button class="btn ghost sm" data-a="tagf" data-v="">${tr('Filter aufheben','Clear filter')} ✕</button></div>`:'';}
+const TAG_COLORS=['#d4a017','#e8734a','#d94f7a','#b85c5c','#8a6bb5','#5b7fd6','#2b8aa6','#3fb0c9','#2f8f5b','#6fbf73','#a3683c','#7d8a99'];
+const tagCol=x=>(S.meta.tagc&&S.meta.tagc[x])||TAG_COLORS[0];
+const tagSt=x=>`style="--tc:${tagCol(x)}"`;
+const tagsHtml=t=>(t.tags||[]).map(x=>`<button class="tag c ${tagFilter===x?'sel':''}" ${tagSt(x)} data-a="tagf" data-v="${esc(x)}">${esc(x)}</button>`).join('');
+function tagBar(){return tagFilter?`<div class="tagbar"><span>${tr('Gefiltert nach','Filtered by')} <span class="tag c sel" ${tagSt(tagFilter)}>${esc(tagFilter)}</span></span><button class="btn ghost sm" data-a="tagf" data-v="">${tr('Filter aufheben','Clear filter')} ✕</button></div>`:'';}
 // Notizen mit Link-Chips anzeigen
 function notesHtml(text){let out='',i=0;const t=String(text||'');for(const m of t.matchAll(LINK_RE)){const li=linkInfo(m[0]);if(!li)continue;out+=esc(t.slice(i,m.index))+linkChip(li);i=m.index+li.raw.length;}out+=esc(t.slice(i));return out.replace(/\n/g,'<br>');}
 
@@ -3151,7 +3170,7 @@ function hashSugUpdate(el){let box=el.parentNode.querySelector('.hashsug');const
   box.innerHTML=list.map(g=>`<button type="button" data-a="hash-pick" data-g="${g.id}"><span class="dot" style="background:${g.color}"></span>${esc(g.name)}<small>${isProj(g)?tr('Projekt','Project'):tr('Ziel','Goal')}</small></button>`).join('');}
 function hashPick(btn){const box=btn.closest('.hashsug'),el=box.previousElementSibling;const g=goal(btn.dataset.g);if(!el||!g)return;const pos=el.selectionStart||el.value.length,before=el.value.slice(0,pos),after=el.value.slice(pos);const nb=before.replace(/(^|\s)#([^#\n]*)$/,(m,sp)=>sp+'#'+g.name+' ');el.value=nb+after.replace(/^\s+/,'');el.focus();el.setSelectionRange(nb.length,nb.length);box.remove();qcPreview(el);}
 function qcPreview(el){const pv=el.closest('form')&&el.closest('form').querySelector('.qcpv');if(!pv)return;const lines=el.value.split('\n').filter(l=>l.trim());if(lines.length!==1){pv.innerHTML='';return;}const x=parseLine(lines[0]);const bits=[];
-  if(x.day!==undefined&&x.day!==null)bits.push(`<span>📅 ${dayLabel(x.day)}</span>`);if(x.prio)bits.push(`<span class="prio">${'!'.repeat(x.prio)}</span>`);if(x.g){const gg=goal(x.g);bits.push(`<span><i class="dot" style="background:${gg.color}"></i>${esc(gg.name)}</span>`);}x.tags.forEach(t=>bits.push(`<span>#${esc(t)}</span>`));
+  if(x.day!==undefined&&x.day!==null)bits.push(`<span>📅 ${dayLabel(x.day)}</span>`);if(x.prio)bits.push(`<span class="prio">${'!'.repeat(x.prio)}</span>`);if(x.g){const gg=goal(x.g);bits.push(`<span><i class="dot" style="background:${gg.color}"></i>${esc(gg.name)}</span>`);}x.tags.forEach(t=>bits.push(`<span class="tag c" ${tagSt(t)}>${esc(t)}</span>`));
   pv.innerHTML=bits.length?`<b>${esc(x.title)}</b>${bits.join('')}`:'';}
 document.addEventListener('input',e=>{const el=e.target;if(el.matches&&el.matches('[data-hashsug]')){hashSugUpdate(el);qcPreview(el);}});
 document.addEventListener('click',e=>{if(!(e.target.closest&&(e.target.closest('.hashsug')||e.target.closest('[data-hashsug]'))))document.querySelectorAll('.hashsug').forEach(b=>b.remove());},true);
@@ -3188,7 +3207,7 @@ function saveQC(){
 }
 // --- Bearbeiten ---
 const TE={};
-function taskModal(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;Object.assign(TE,{ref:t.ref||'',kind:t.ongoing?'ongoing':t.rec?'rec':'normal',rec:t.rec?JSON.parse(JSON.stringify(t.rec)):{type:'weekly',days:[new Date().getDay()],every:1},recTime:t.recTime||'',id,title:t.title,notes:t.notes||'',g:goal(t.goalId)?t.goalId:'_none',date:t.date||null,done:!!t.done,prio:t.prio||0,tags:[...(t.tags||[])]});renderTE();}
+function taskModal(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;Object.assign(TE,{tagPick:null,ref:t.ref||'',kind:t.ongoing?'ongoing':t.rec?'rec':'normal',rec:t.rec?JSON.parse(JSON.stringify(t.rec)):{type:'weekly',days:[new Date().getDay()],every:1},recTime:t.recTime||'',id,title:t.title,notes:t.notes||'',g:goal(t.goalId)?t.goalId:'_none',date:t.date||null,done:!!t.done,prio:t.prio||0,tags:[...(t.tags||[])]});renderTE();}
 function readTE(){const f=$('#te-form');if(!f)return;readRec();{const r=f.querySelector('[name=ref]');if(r)TE.ref=r.value;}TE.title=f.querySelector('[name=title]').value;{const b=f.querySelector('[data-ned-body="te"]');if(b)TE.notes=sanitizeNote(b.innerHTML);}const ti=f.querySelector('[name=tagin]');if(ti&&ti.value.trim()){ti.value.split(/[\s,]+/).map(normTag).filter(Boolean).forEach(x=>{if(!TE.tags.includes(x))TE.tags.push(x);});ti.value='';}}
 function renderTE(){
   const t=S.tasks.find(x=>x.id===TE.id);if(!t)return closeModal();const s=taskSecs(t);
@@ -3201,8 +3220,8 @@ function renderTE(){
   ${TE.kind==='ongoing'?'':TE.kind==='rec'&&!TE.done?`<div class="small" style="margin-top:8px">${tr('Aktuell eingeplant: ','Currently planned: ')}<b>${t.rec&&t.date?dayLabelFull(t.date<todayKey()?todayKey():t.date):tr('wird beim Speichern berechnet','set when saving')}</b></div>`:TE.done?`<label>${tr('Erledigt am','Done on')}</label><div class="row" style="gap:8px;align-items:center"><span class="dchip" style="font-size:13px;padding:5px 10px">${dayLabel(t.doneOn||todayKey())}</span><button type="button" class="btn ghost sm" data-a="te-doneday">${tr('Ändern','Change')}</button><button type="button" class="btn ghost sm" data-a="reopen" data-t="${t.id}">${tr('Wieder öffnen','Reopen')}</button></div>`:`<label>${tr('Wann','When')}</label>${daySeg(TE.date,'te-day')}<button type="button" class="btn ghost sm" data-a="te-doneday" style="margin-top:8px">✓ ${tr('Schon erledigt…','Already done…')}</button>`}
   <label>${tr('Projekt','Project')}</label>${goalSeg(TE.g,'te-goal')}
   <label>${tr('Priorität','Priority')}</label><div class="seg prioseg">${[0,1,2,3].map(v=>`<button type="button" class="${TE.prio===v?'on':''}" data-a="te-prio" data-v="${v}">${v?'!'.repeat(v):tr('keine','none')}</button>`).join('')}</div>
-  <label>${tr('Tags','Tags')}</label><div class="tagedit">${TE.tags.map(x=>`<button type="button" class="tag on" data-a="te-rmtag" data-v="${esc(x)}">#${esc(x)} ✕</button>`).join('')}<input name="tagin" placeholder="${tr('#neu','#new')}" autocomplete="off" enterkeyhint="done"></div>
-  ${(()=>{const sug=allTags().filter(x=>!TE.tags.includes(x)).slice(0,8);return sug.length?`<div class="tagsug">${sug.map(x=>`<button type="button" class="tag" data-a="te-addtag" data-v="${esc(x)}">+ #${esc(x)}</button>`).join('')}</div>`:'';})()}
+  <label>${tr('Tags','Tags')}</label><div class="tagedit">${TE.tags.map(x=>`<span class="tag c tchip ${TE.tagPick===x?'sel':''}" ${tagSt(x)}><button type="button" class="tc-n" data-a="te-tagpick" data-v="${esc(x)}" title="${tr('Farbe ändern','Change color')}">${esc(x)}</button><button type="button" class="tc-x" data-a="te-rmtag" data-v="${esc(x)}" title="${tr('Entfernen','Remove')}">✕</button></span>`).join('')}<input name="tagin" placeholder="${tr('Neuer Tag','New tag')}" autocomplete="off" enterkeyhint="done"></div>${TE.tagPick&&TE.tags.includes(TE.tagPick)?`<div class="tagpal"><span class="small">${tr('Farbe für','Color for')} <b>${esc(TE.tagPick)}</b></span>${TAG_COLORS.map(c=>`<button type="button" class="tp-c ${tagCol(TE.tagPick)===c?'on':''}" style="--tc:${c}" data-a="te-tagcol" data-v="${c}" aria-label="${c}"></button>`).join('')}</div>`:''}
+  ${(()=>{const sug=allTags().filter(x=>!TE.tags.includes(x)).slice(0,8);return sug.length?`<div class="tagsug">${sug.map(x=>`<button type="button" class="tag c" ${tagSt(x)} data-a="te-addtag" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:'';})()}
   <label>${tr('Notizen','Notes')}</label>${noteEditor('te',TE.notes,tr('Details, Links, Checklisten…','Details, links, checklists…'))}<div id="te-lk">${linkRow({id:'te',title:'',notes:TE.notes})}</div>
   ${s>=60?`<div class="small" style="margin-top:8px">${tr('Bisher erfasst: ','Tracked so far: ')}${fmtDur(s)}</div>`:''}${sessionLog(t)}
   <div class="actions mfoot"><button type="button" class="nm-act" data-a="te-time" title="${tr('Zeit nachtragen','Add time')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><span>${tr('Zeit nachtragen','Add time')}</span></button><button type="button" class="nm-act del" data-a="te-del" title="${tr('Löschen','Delete')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>${tr('Löschen','Delete')}</span></button><span class="sp"></span><button type="button" class="mf-cancel" data-a="close">${tr('Abbrechen','Cancel')}</button><button class="nm-done" type="submit">${tr('Speichern','Save')}</button></div></form>`);
@@ -3256,6 +3275,8 @@ Object.assign(EXTRA_ACTIONS,{
   'tagf'(el){const v=el.dataset.v||null;tagFilter=tagFilter===v?null:v;render();},
   'te-prio'(el){readTE();TE.prio=+el.dataset.v;renderTE();},
   'te-addtag'(el){readTE();const v=normTag(el.dataset.v);if(v&&!TE.tags.includes(v))TE.tags.push(v);renderTE();},
+  'te-tagpick'(el){readTE();TE.tagPick=TE.tagPick===el.dataset.v?null:el.dataset.v;renderTE();},
+  'te-tagcol'(el){readTE();S.meta.tagc=S.meta.tagc||{};if(el.dataset.v===TAG_COLORS[0])delete S.meta.tagc[TE.tagPick];else S.meta.tagc[TE.tagPick]=el.dataset.v;save();renderTE();},
   'te-rmtag'(el){readTE();TE.tags=TE.tags.filter(x=>x!==el.dataset.v);renderTE();},
   'note-edit'(el){noteEditing=el.dataset.t;render();setTimeout(()=>{const n=document.querySelector(`[data-ned-body="t:${el.dataset.t}"]`);if(n){n.focus();const r=document.createRange();r.selectNodeContents(n);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);}},40);},
   'nf-open'(el){noteEditing=null;openNoteFull(el.dataset.t);},
