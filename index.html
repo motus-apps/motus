@@ -1269,6 +1269,16 @@ h2 .info{width:15px;height:15px;font-size:10px}
 .pj-ngrid{margin-bottom:18px}.pj-ngrid .ncard{height:160px}
 .pj-ngrid .nc-g{display:none}
 .pjgoal [data-a=edit-goal]{display:none}.pjgoal .name.link{pointer-events:none}
+.nlist{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.nrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--text);cursor:pointer;transition:border-color .12s,transform .12s}
+.nrow:hover{border-color:var(--gold);transform:translateY(-1px)}
+.nrow-c{width:10px;height:10px;border-radius:3px;background:var(--nc);flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.nrow-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.nrow-t b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrow-t span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.nrow-ck{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.nrow-pin{color:var(--muted);display:inline-flex}
+.nrow-d{font-size:11.5px;color:var(--muted);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2008,6 +2018,8 @@ function absYearSum(y){const c={};(S.absent||[]).forEach(a=>{if(a.d.startsWith(S
 const NCOL=[['gelb','#fff1a8','#4a4220'],['gruen','#d9f0cf','#26402a'],['rosa','#fbd9e5','#4a2533'],['lila','#e6dcfa','#352a4d'],['blau','#d6e8fa','#223a52'],['pfirsich','#fde0c8','#4d3221'],['grau','#e8e6e1','#343632']];
 const ncol=k=>NCOL.find(c=>c[0]===k)||NCOL[0];
 let NF={f:'all'};
+function noteRow(n){const lines=notePlain(n.html||'').split('\n').map(x=>x.trim()).filter(Boolean);const t=lines[0]||tr('Leerer Zettel','Empty note');const sub=lines.slice(1).join(' · ');const ck=ckStat(n.html);const c=ncol(n.color);
+  return `<button class="nrow" data-a="note-open" data-n="${n.id}" style="--nc:${c[1]};--ncd:${c[2]}"><i class="nrow-c"></i><span class="nrow-t"><b>${esc(t.slice(0,80))}</b>${sub?`<span>${esc(sub.slice(0,140))}</span>`:''}</span>${ck?`<span class="nrow-ck">☑ ${ck.d}/${ck.n}</span>`:''}${n.pin?`<span class="nrow-pin">${NPIN}</span>`:''}<span class="nrow-d">${noteDate(n.upd||n.created)}</span></button>`;}
 function noteCard(n){const g=n.goalId&&goal(n.goalId);const empty=!notePlain(n.html).trim();
   return `<div class="ncard nc-${ncol(n.color)[0]} ${n.del?'trashed':''}" data-a="note-open" data-n="${n.id}">${n.arch||n.del?'':`<button class="npin ${n.pin?'on':''}" data-a="note-pin-q" data-n="${n.id}" title="${n.pin?tr('Lösen','Unpin'):tr('Anpinnen','Pin')}" aria-label="${n.pin?tr('Lösen','Unpin'):tr('Anpinnen','Pin')}">${NPIN}</button>`}<div class="nc-body">${empty?`<span class="small">${tr('Leerer Zettel','Empty note')}</span>`:renderNote(n.html,'n:'+n.id)}</div><div class="nc-foot">${g?`<span class="nc-g"><i style="background:${g.color}"></i>${esc(g.name)}</span>`:''}<span class="sp"></span><span>${n.del?tr(`noch ${Math.max(0,30-Math.floor((Date.now()-n.del)/864e5))} Tage`,`${Math.max(0,30-Math.floor((Date.now()-n.del)/864e5))} days left`):noteDate(n.upd||n.created)}</span></div></div>`;}
 const NPIN='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>';
@@ -2172,7 +2184,7 @@ function viewProject(g){
   h+=`<h2>${(isProj(g)?tr('Projektbeschreibung','Project description'):tr('Beschreibung','Description'))}</h2><div class="card fnotes">${projNoteEdit?`${noteEditor('g:'+g.id,g.notes||'',tr('Teams-Kanal, Ordner, Ansprechpartner, Checklisten…','Teams channel, folder, contacts, checklists…'))}<div style="text-align:right;margin-top:6px"><button class="btn ghost sm" data-a="pnote-done">${tr('Fertig','Done')}</button></div>`:`<div class="notes-view ${g.notes?'':'empty'}" data-a="pnote-edit">${g.notes?renderNote(g.notes,'g:'+g.id):tr('Teams-Kanal, Ordner, Ansprechpartner, Kunden-Mail… (antippen)','Teams channel, folder, contacts, client email… (tap)')}</div>`}</div>`;
   {const zs=S.notes.filter(n=>n.goalId===g.id&&!n.del&&!n.arch).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.upd||b.created)-(a.upd||a.created));
    h+=`<div class="row msec-h"><h2>${tr('Notizen','Notes')} <span class="small">${zs.length||''}</span>${infoTip('Zettel aus dem Bereich Notizen, die hier zugeordnet sind. Neue Notizen hier werden automatisch zugeordnet.','Notes assigned here.')}</h2><span class="sp"></span><button class="pchip" data-a="pj-note" data-g="${g.id}">+ ${tr('Notiz','Note')}</button></div>`;
-   h+=zs.length?`<div class="ngrid pj-ngrid">${zs.map(noteCard).join('')}</div>`:`<div class="small" style="margin:-2px 2px 14px">${tr('Noch keine Notizen zu diesem Projekt.','No notes for this project yet.')}</div>`;}
+   h+=zs.length?`<div class="nlist">${zs.map(noteRow).join('')}</div>`:`<div class="small" style="margin:-2px 2px 14px">${tr('Noch keine Notizen zu diesem Projekt.','No notes for this project yet.')}</div>`;}
   h+=`<h2>${tr('Aufgaben','Tasks')} <span class="small">${open.length} ${tr('offen','open')}</span>${infoTip('Landet in der Ablage. „morgen“, „fr“, „#tag“ und „!!“ gehen auch hier.','Goes to the backlog. “tomorrow”, “fri”, “#tag” and “!!” work here too.')}</h2>`;
   if(!g.archived)h+=`<form class="pj-add" data-padd="${g.id}"><input placeholder="${tr('Neue Aufgabe für dieses Projekt…','New task for this project…')}" maxlength="200" autocomplete="off"><button class="btn" type="submit">+</button></form>`;
   if(ogs.length)h+=`<div class="picklbl" style="margin:4px 2px 6px">↻ ${tr('Laufend','Ongoing')}</div><div class="plist">${ogs.map(t=>{const run=S.running&&S.running.taskId===t.id,ws=weekSecsTask(t);return `<div class="lrow ${run?'running':''}" style="border-left-color:${g.color}"><div class="tt" data-a="edit-task" data-t="${t.id}">${refL(t)}<div class="t1">${esc(titleText(t))}</div><div class="meta"><span>${tr('diese Woche','this week')} ${ws>=60?fmtShort(ws):'–'}</span></div></div><button class="icon ${run?'on':'play'}" data-a="${run?'stop':'play'}" data-t="${t.id}">${run?I.pause():I.play()}</button></div>`;}).join('')}</div>`;
