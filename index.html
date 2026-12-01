@@ -1245,6 +1245,7 @@ label .opt{font-weight:400;color:var(--muted);font-size:.88em;margin-left:4px;op
 .info::after{left:-10px;right:auto;bottom:auto;top:calc(100% + 8px);transform:translateY(-4px);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal;font-weight:500}
 .info:hover::after,.info:focus::after{transform:none}
 @media (max-width:520px){.info::after{left:-60px;max-width:240px}}
+.modal h3 .info{width:17px;height:17px;vertical-align:3px}
 </style>
 </head>
 <body>
@@ -2437,7 +2438,6 @@ function viewGoals(){
   if(openProj){const g=goal(openProj);if(g&&isProj(g))return viewProject(g);openProj=null;}
   const act=activeGoals(),arc=S.goals.filter(g=>g.archived);
   let h=`<div class="pagehead"><h1>${tr('Projekte','Projects')}</h1><button class="btn" data-a="new-goal">+ ${tr('Neu','New')}</button></div>`;
-  h+=`<div class="hint">${tr('<b>Ziele</b> laufen dauerhaft, zum Beispiel Sport oder Spanisch. <b>Projekte</b> haben ein Ende, zum Beispiel ein Umzug oder ein Website-Relaunch. In beide steckst du bewusst Zeit. Weniger ist mehr.','<b>Goals</b> are ongoing, like sport or Spanish. <b>Projects</b> have an end, like a move or a website relaunch. You consciously invest time in both. Less is more.')}${act.length>5?' <b style="color:var(--gold)">'+tr('Gerade sind '+act.length+' aktiv.','Currently '+act.length+' are active.')+'</b>':''}</div>`;
   if(!act.length)h+=`<div class="card empty">${tr('Noch nichts angelegt. Leg dein erstes Projekt an.','Nothing yet. Create your first goal or project.')}</div>`;
   const ag=act.filter(g=>!isProj(g)),ap=act.filter(isProj).sort((a,b)=>(a.waiting?1:0)-(b.waiting?1:0));
   if(ag.length&&ap.length)h+=`<h2>${tr('Ziele','Goals')}</h2>`;for(const g of ag)h+=goalCard(g);
@@ -2666,11 +2666,8 @@ function closeModal(){const nb=document.querySelector('#modal-root [data-ned-bod
 let editColor=COLORS[0];
 function goalModal(g){
   editColor=g?g.color:COLORS[S.goals.length%COLORS.length];
-  modal(`<h3>${g?(isProj(g)?tr('Projekt bearbeiten','Edit project'):tr('Ziel bearbeiten','Edit goal')):tr('Neues Projekt','New project')}</h3>
-  ${g?'':`<details class="goalhelp" ${S.goals.length?'':'open'}><summary>${tr('Ziel oder Projekt?','Goal or project?')}</summary><div class="small kindhelp" style="line-height:1.55;margin-top:8px">
-<div><b>${tr('Ziel','Goal')}</b> · ${tr('läuft dauerhaft, ohne Ende. Du steckst regelmäßig Zeit hinein, gemessen in <b>Stunden pro Woche</b>. Der Weg zur Sonne füllt sich mit deinen Stunden und feiert Etappen.','ongoing, no end. You invest time regularly, measured in <b>hours per week</b>. The path to the sun fills with your hours and celebrates milestones.')}<br><i>${tr('z. B. Sport, Spanisch lernen, Gitarre, Schreiben','e.g. sport, learning Spanish, guitar, writing')}</i></div>
-<div style="margin-top:10px"><b>${tr('Projekt','Project')}</b> · ${tr('hat ein konkretes Ergebnis und ein Ende. Fortschritt sind <b>erledigte Aufgaben</b>, optional mit Enddatum. Es hat eine eigene Seite mit Notizen, Links und allen Aufgaben, kann „warten“ und wird am Ende abgeschlossen.','has a concrete result and an end. Progress means <b>completed tasks</b>, optionally with an end date. It has its own page with notes, links and all tasks, can be “waiting” and is completed at the end.')}<br><i>${tr('z. B. Website-Relaunch, Umzug, Halbmarathon im April, Steuererklärung','e.g. website relaunch, moving house, half marathon in April, tax return')}</i></div>
-<div style="margin-top:10px">${tr('Eher nicht: „Gesund sein“ (zu vage), „Arbeit“ (zu allgemein). Weniger ist mehr.','Rather not: “Be healthy” (too vague), “Work” (too broad). Less is more.')}</div></div></details>`}
+  modal(`<h3>${g?(isProj(g)?tr('Projekt bearbeiten','Edit project'):tr('Ziel bearbeiten','Edit goal')):tr('Neues Projekt','New project')}<span class="info" tabindex="0" data-tip="${tr('Ziel: läuft dauerhaft ohne Ende, z. B. Sport oder Spanisch – gemessen in Stunden pro Woche. Projekt: hat ein Ergebnis und ein Ende, z. B. Umzug oder Website-Relaunch – Fortschritt sind erledigte Aufgaben.','Goal: ongoing with no end, measured in hours per week. Project: has an outcome and an end, progress = completed tasks.')}">i</span></h3>
+
   <form id="goal-form" data-g="${g?g.id:''}" data-kind="${isProj(g)?'project':'goal'}">
   <div class="seg kindseg"><label><input type="radio" name="kind" value="goal" ${isProj(g)?'':'checked'}><span>${tr('Ziel','Goal')}<small>${tr('laufend','ongoing')}</small></span></label><label><input type="radio" name="kind" value="project" ${isProj(g)?'checked':''}><span>${tr('Projekt','Project')}<small>${tr('mit Ende','with an end')}</small></span></label></div>
   <label>${tr('Name','Name')}</label><input name="name" required maxlength="60" placeholder="${tr('z. B. Halbmarathon laufen','e.g. Run a half marathon')}" value="${g?esc(g.name):''}">
