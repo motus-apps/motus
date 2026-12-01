@@ -1286,6 +1286,9 @@ h2 .info{width:15px;height:15px;font-size:10px}
 .pjsec-h.closed{margin-bottom:6px}
 .pjsec-b[hidden]{display:none}
 .pjsec-t{gap:6px}.pjsec-chev{margin-right:4px}
+.revnav{font-size:13px}.revnav span{white-space:nowrap}
+.revsaved{text-align:right;margin:-4px 2px 6px;min-height:16px}
+@media (max-width:520px){.revnav span{font-size:12px}}
 </style>
 </head>
 <body>
@@ -2574,7 +2577,7 @@ function viewReview(){
   h+=monthSection();
   h+=yearGrid();
   const r=S.reviews[wk]||{};
-  h+=`<div class="row msec-h"><h2>${tr('Reflexion','Reflection')} <span class="h2sub">${tr('KW','Wk')} ${isoKW(days[0])} · ${rangeLabel(days)}</span>${infoTip('Deine Antworten werden beim Tippen automatisch gespeichert – pro Woche. Mit den Wochen-Pfeilen oben oder über „Frühere Reflexionen“ rufst du alte Wochen wieder auf.','Answers save automatically as you type, per week. Use the week arrows or “Earlier reflections” to revisit.')}</h2><span class="sp"></span><span class="revsaved small" id="revsaved">${r.upd?'✓ '+tr('gespeichert','saved'):''}</span></div><div class="card review">
+  h+=`<div class="row msec-h"><h2 id="refl-h">${tr('Reflexion','Reflection')}${infoTip('Deine Antworten werden beim Tippen automatisch gespeichert – pro Woche. Mit den Pfeilen rechts oder über „Frühere Reflexionen“ wechselst du die Woche.','Answers save automatically as you type, per week. Use the week arrows or “Earlier reflections” to revisit.')}</h2><span class="sp"></span><div class="yrnav revnav"><button class="icon xs" data-a="rev-w" data-d="-1" aria-label="${tr('Vorwoche','Previous week')}">${I.chev(-1)}</button><span>${tr('KW','Wk')} ${isoKW(days[0])} · ${rangeLabel(days)}</span><button class="icon xs" data-a="rev-w" data-d="1" ${revOff>=0?'disabled':''} aria-label="${tr('Nächste Woche','Next week')}">${I.chev(1)}</button></div></div><div class="revsaved small" id="revsaved">${r.upd?'✓ '+tr('gespeichert','saved'):''}</div><div class="card review">
   <label>${tr('Wie war deine Woche?','How was your week?')} <span class="opt">1–10</span></label><div class="rscore">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" class="${r.score===n?'on':''}" data-a="rev-score" data-w="${wk}" data-v="${n}" style="--h:${Math.round((n-1)/9*120)}">${n}</button>`).join('')}</div>
   <label>${tr('Was lief gut?','What went well?')}</label><textarea data-review="good" data-w="${wk}" placeholder="${tr('Worauf bist du stolz?','What are you proud of?')}">${esc(r.good||'')}</textarea>
     <label>${tr('Was lief nicht gut, und warum?','What didn’t go well, and why?')}</label><textarea data-review="hard" data-w="${wk}" placeholder="${tr('Was hat dich gebremst?','What held you back?')}">${esc(r.hard||'')}</textarea>
@@ -3227,7 +3230,7 @@ Object.assign(EXTRA_ACTIONS,{
   'ned'(el){nedCmd(el);},
   'ck-toggle'(el){ckToggle(el.dataset.k,+el.dataset.i);},
 });
-Object.assign(EXTRA_ACTIONS,{'pjsec'(el){S.meta.pjc=S.meta.pjc||{};const k=el.dataset.v;S.meta.pjc[k]=!S.meta.pjc[k];save();const y=window.scrollY;render();window.scrollTo(0,y);},'pj-note'(el){const n=newNote('');n.goalId=el.dataset.g;save();noteModal(n.id);},'rev-score'(el){const w=el.dataset.w,v=+el.dataset.v;S.reviews[w]=S.reviews[w]||{};if(S.reviews[w].score===v)delete S.reviews[w].score;else S.reviews[w].score=v;S.reviews[w].upd=Date.now();save();const y=window.scrollY;render();window.scrollTo(0,y);},
+Object.assign(EXTRA_ACTIONS,{'rev-w'(el){revOff=Math.min(0,revOff+(+el.dataset.d));render();const h=document.getElementById('refl-h');if(h){const y=h.getBoundingClientRect().top+window.scrollY-wlTopOff();window.scrollTo(0,Math.max(0,y));}},'pjsec'(el){S.meta.pjc=S.meta.pjc||{};const k=el.dataset.v;S.meta.pjc[k]=!S.meta.pjc[k];save();const y=window.scrollY;render();window.scrollTo(0,y);},'pj-note'(el){const n=newNote('');n.goalId=el.dataset.g;save();noteModal(n.id);},'rev-score'(el){const w=el.dataset.w,v=+el.dataset.v;S.reviews[w]=S.reviews[w]||{};if(S.reviews[w].score===v)delete S.reviews[w].score;else S.reviews[w].score=v;S.reviews[w].upd=Date.now();save();const y=window.scrollY;render();window.scrollTo(0,y);},
   'rev-goto'(el){const w=el.dataset.w;const cur=dkey(weekOf(0)[0]);revOff=Math.round((parseKey(w)-parseKey(cur))/(7*864e5));render();setTimeout(()=>{const h=[...document.querySelectorAll('#view h2')].find(x=>x.textContent.startsWith(tr('Reflexion','Reflection')));h&&h.scrollIntoView({behavior:'smooth',block:'start'});},50);},
   'fab-toggle'(){document.body.classList.contains('fab-on')?fabClose():fabOpen();},'fab-close'(){fabClose();},
   'fab-task'(){fabClose();quickAdd('');},'fab-time'(){fabClose();timeModal();},
