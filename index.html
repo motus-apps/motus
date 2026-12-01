@@ -1250,6 +1250,22 @@ label .opt{font-weight:400;color:var(--muted);font-size:.88em;margin-left:4px;op
 h1 .info,h2 .info,h3 .info{vertical-align:middle;margin-left:8px;text-transform:none;letter-spacing:0}
 h2 .info{width:15px;height:15px;font-size:10px}
 .statusline+.info{margin-left:4px}
+/* Reflexion */
+.rscore{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:4px}
+.rscore button{height:36px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums;cursor:pointer;transition:all .12s}
+.rscore button:hover{border-color:hsl(var(--h) 55% 45%);color:var(--text)}
+.rscore button.on{background:hsl(var(--h) 55% 45%);border-color:hsl(var(--h) 55% 45%);color:#fff}
+.revsaved{color:#3f9a62;font-weight:600;opacity:.85}.revsaved.flash{animation:rvf 1.2s ease}@keyframes rvf{0%{opacity:0}20%{opacity:1}}
+.revhist{margin:10px 0 4px}
+.revhist>summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:14px;padding:8px 2px;list-style:none}
+.revhist>summary::-webkit-details-marker{display:none}.revhist>summary::before{content:"▸ ";}.revhist[open]>summary::before{content:"▾ ";}
+.revlist{display:flex;flex-direction:column;gap:6px}
+.revrow{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.revrow:hover{border-color:var(--gold)}
+.revkw{font-weight:700;font-size:13px;white-space:nowrap}.revd{white-space:nowrap}
+.revsn{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.revsc{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;background:hsl(var(--h) 55% 45%)}
+@media (max-width:560px){.revrow{grid-template-columns:auto 1fr auto}.revd{display:none}.rscore{gap:3px}.rscore button{height:32px;font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -2470,6 +2486,11 @@ function goalCard(g){
 // ================= Rückblick =================
 
 let revMonOff=0;
+
+function revHasContent(r){return r&&(r.score||['good','hard','fit','next'].some(k=>r[k]&&String(r[k]).trim()));}
+function revHistory(cur){const ks=Object.keys(S.reviews||{}).filter(k=>k!==cur&&revHasContent(S.reviews[k])).sort().reverse();if(!ks.length)return '';
+  return `<details class="revhist"><summary>${tr('Frühere Reflexionen','Earlier reflections')} <span class="small">(${ks.length})</span></summary><div class="revlist">${ks.map(k=>{const r=S.reviews[k];const d=parseKey(k);const e=new Date(d);e.setDate(e.getDate()+6);const snip=(r.good||r.hard||r.fit||r.next||'').trim().split('\n')[0].slice(0,90);
+    return `<button class="revrow" data-a="rev-goto" data-w="${k}"><span class="revkw">${tr('KW','Wk')} ${isoKW(d)}</span><span class="revd small">${d.toLocaleDateString(LOC(),{day:'numeric',month:'short'})} – ${e.toLocaleDateString(LOC(),{day:'numeric',month:'short',year:d.getFullYear()!==new Date().getFullYear()?'numeric':undefined})}</span><span class="revsn">${esc(snip)}</span>${r.score?`<span class="revsc" style="--h:${Math.round((r.score-1)/9*120)}">${r.score}</span>`:''}</button>`;}).join('')}</div></details>`;}
 function monthSection(){const now=new Date(Date.now()-DS());const ms=new Date(now.getFullYear(),now.getMonth()+revMonOff,1),me=new Date(ms.getFullYear(),ms.getMonth()+1,0);const tk=todayKey();
   const gs=S.goals.filter(g=>g.id!=='_none');const days=[];for(let d=1;d<=me.getDate();d++)days.push(dkey(new Date(ms.getFullYear(),ms.getMonth(),d)));
   const per=days.map(k=>{const by={};let tot=0;if(k<=tk)gs.forEach(g=>{const v=secsOn(g.id,k);if(v){by[g.id]=v;tot+=v;}});return {k,by,tot,pres:k<=tk?presOn(k):0};});
@@ -2521,10 +2542,13 @@ function viewReview(){
   h+=monthSection();
   h+=yearGrid();
   const r=S.reviews[wk]||{};
-  h+=`<h2>${tr('Reflexion','Reflection')}</h2><div class="card review"><label>${tr('Was lief gut?','What went well?')}</label><textarea data-review="good" data-w="${wk}" placeholder="${tr('Worauf bist du stolz?','What are you proud of?')}">${esc(r.good||'')}</textarea>
+  h+=`<div class="row msec-h"><h2>${tr('Reflexion','Reflection')} <span class="h2sub">${tr('KW','Wk')} ${isoKW(days[0])} · ${rangeLabel(days)}</span>${infoTip('Deine Antworten werden beim Tippen automatisch gespeichert – pro Woche. Mit den Wochen-Pfeilen oben oder über „Frühere Reflexionen“ rufst du alte Wochen wieder auf.','Answers save automatically as you type, per week. Use the week arrows or “Earlier reflections” to revisit.')}</h2><span class="sp"></span><span class="revsaved small" id="revsaved">${r.upd?'✓ '+tr('gespeichert','saved'):''}</span></div><div class="card review">
+  <label>${tr('Wie war deine Woche?','How was your week?')} <span class="opt">1–10</span></label><div class="rscore">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" class="${r.score===n?'on':''}" data-a="rev-score" data-w="${wk}" data-v="${n}" style="--h:${Math.round((n-1)/9*120)}">${n}</button>`).join('')}</div>
+  <label>${tr('Was lief gut?','What went well?')}</label><textarea data-review="good" data-w="${wk}" placeholder="${tr('Worauf bist du stolz?','What are you proud of?')}">${esc(r.good||'')}</textarea>
     <label>${tr('Was lief nicht gut, und warum?','What didn’t go well, and why?')}</label><textarea data-review="hard" data-w="${wk}" placeholder="${tr('Was hat dich gebremst?','What held you back?')}">${esc(r.hard||'')}</textarea>
-    <label>${tr('Passt dein Alltag noch zu deinen Zielen?','Does your everyday life still fit your goals?')}</label><textarea data-review="fit" data-w="${wk}" placeholder="${tr('Musst du deine Ziele ändern oder deinen Alltag?','Do you need to change your goals or your routine?')}">${esc(r.fit||'')}</textarea>
+    <label>${tr('Passt dein Alltag noch zu deinen Projekten?','Does your everyday life still fit your goals?')}</label><textarea data-review="fit" data-w="${wk}" placeholder="${tr('Musst du deine Projekte ändern oder deinen Alltag?','Do you need to change your goals or your routine?')}">${esc(r.fit||'')}</textarea>
     <label>${tr('Was verbesserst du nächste Woche?','What will you improve next week?')}</label><textarea data-review="next" data-w="${wk}" placeholder="${tr('Ein, zwei konkrete Änderungen','One or two concrete changes')}">${esc(r.next||'')}</textarea></div>`;
+  h+=revHistory(wk);
   return h;
 }
 
@@ -2779,7 +2803,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset.review){const w=t.dataset.w;S.reviews[w]=S.reviews[w]||{};S.reviews[w][t.dataset.review]=t.value.slice(0,4000);save();}
+  if(t.dataset.review){const w=t.dataset.w;S.reviews[w]=S.reviews[w]||{};S.reviews[w][t.dataset.review]=t.value.slice(0,4000);S.reviews[w].upd=Date.now();save();const sv=document.getElementById('revsaved');if(sv){sv.textContent='✓ '+tr('gespeichert','saved')+' · '+fmtTime(Date.now());sv.classList.remove('flash');void sv.offsetWidth;sv.classList.add('flash');}}
   else if(t.dataset.compass){S.compass=S.compass||{};S.compass[t.dataset.compass]=t.value.slice(0,2000);save();}
   else if(t.dataset.note){const x=S.tasks.find(y=>y.id===t.dataset.note);if(x){x.notes=t.value.slice(0,4000);save();}}
   else if(t.dataset.profile){S.profile=S.profile||{};S.profile[t.dataset.profile]=t.value.slice(0,40);save();updateAvatar();const b=document.querySelector('.avatar.big');if(b)b.innerHTML=avatarInner()+`<span class="sd ${syncStateFn()}"></span>`;}
@@ -3171,7 +3195,9 @@ Object.assign(EXTRA_ACTIONS,{
   'ned'(el){nedCmd(el);},
   'ck-toggle'(el){ckToggle(el.dataset.k,+el.dataset.i);},
 });
-Object.assign(EXTRA_ACTIONS,{'fab-toggle'(){document.body.classList.contains('fab-on')?fabClose():fabOpen();},'fab-close'(){fabClose();},
+Object.assign(EXTRA_ACTIONS,{'rev-score'(el){const w=el.dataset.w,v=+el.dataset.v;S.reviews[w]=S.reviews[w]||{};if(S.reviews[w].score===v)delete S.reviews[w].score;else S.reviews[w].score=v;S.reviews[w].upd=Date.now();save();const y=window.scrollY;render();window.scrollTo(0,y);},
+  'rev-goto'(el){const w=el.dataset.w;const cur=dkey(weekOf(0)[0]);revOff=Math.round((parseKey(w)-parseKey(cur))/(7*864e5));render();setTimeout(()=>{const h=[...document.querySelectorAll('#view h2')].find(x=>x.textContent.startsWith(tr('Reflexion','Reflection')));h&&h.scrollIntoView({behavior:'smooth',block:'start'});},50);},
+  'fab-toggle'(){document.body.classList.contains('fab-on')?fabClose():fabOpen();},'fab-close'(){fabClose();},
   'fab-task'(){fabClose();quickAdd('');},'fab-time'(){fabClose();timeModal();},
   'fab-note'(){fabClose();const n=newNote('');if(tab==='notizen')render();noteModal(n.id);},
   'run-nb'(){if(!S.running)return;const cur=nbOf({g:S.running.goalId,nb:S.running.nb});const nv=!cur;if(nv===goalNb(S.running.goalId))delete S.running.nb;else S.running.nb=nv?1:0;save();render();},'xport'(el){exportModal(el.dataset.v);},'ex-set'(el){EX[el.dataset.k]=el.dataset.v;exRender();},'ex-go'(){exDownload();},'ex-copy'(){exCopy();},'ex-cols-all'(el){const d=EX.kind==='pres'?exPresRows(EX.from,EX.to,EX.mode):exWorkRows(EX.from,EX.to,EX.mode);S.meta.exCols=S.meta.exCols||{};S.meta.exCols[exKey()]=el.dataset.v==='1'?[]:d.head.slice();save();EX.colsOpen=true;exRender();},'sr-today'(el){const t=S.tasks.find(x=>x.id===el.dataset.t);if(!t)return;const tk=todayKey();t.date=tk;t.order=nextOrder(tk);t.upd=Date.now();save();render();renderSearch();toast(tr('Für heute eingeplant','Planned for today'));},
