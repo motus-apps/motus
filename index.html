@@ -1367,6 +1367,9 @@ html[data-theme=dark] .tag.c{color:color-mix(in srgb,var(--tc) 70%,#fff);backgro
 @media (hover:none){.cke-x{opacity:.6}}
 .cke.add{border-top:1px dashed var(--line)}.cke.add:first-child{border-top:0}
 .ckplus{width:16px;text-align:center;color:var(--muted);font-weight:700}
+
+/* ganz nach oben/unten */
+.qitem .ord button.edge{height:15px;opacity:.55}.qitem .ord button.edge:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -1496,6 +1499,7 @@ function dayTasks(k){const tk=todayKey();return S.tasks.filter(t=>!t.done&&t.dat
 const backlog=()=>S.tasks.filter(t=>!t.done&&!t.date&&!t.ongoing&&goal(t.goalId)).sort(byOrder);
 function focusQueue(){const q=dayTasks(todayKey());return S.meta.hideNoGoal?q.filter(isGoalTask):q;}
 function nextOrder(k){const l=k?S.tasks.filter(t=>t.date===k||(k===todayKey()&&t.date&&t.date<k&&!t.done)):backlog();return l.length?Math.max(...l.map(t=>t.order||0))+1:Date.now();}
+function moveToEdge(id,top,list){const t=list.find(x=>x.id===id);if(!t||list.length<2)return;const rest=list.filter(x=>x!==t);(top?[t,...rest]:[...rest,t]).forEach((x,i)=>x.order=i);save();render();}
 function moveInList(id,dir,list){const i=list.findIndex(t=>t.id===id),j=i+dir;if(i<0||j<0||j>=list.length)return;const a=list[i],b=list[j];let oa=a.order||0,ob=b.order||0;if(oa===ob)ob=oa+dir;a.order=ob;b.order=oa;save();render();}
 function placeTask(id,dropKey,beforeId){
   const t=S.tasks.find(x=>x.id===id);if(!t)return;
@@ -1687,7 +1691,7 @@ function qItem(t,i,opts={}){
   return `<div class="qitem ${isGoalTask(t)?'':'nogoal'} ${i===0&&opts.first?'first':''}" style="border-left-color:${g.color}" draggable="true" data-drag="${t.id}">
     <button class="chk" data-a="done" data-t="${t.id}" title="${tr('Erledigt','Done')}"></button>
     <div class="tt" data-a="edit-task" data-t="${t.id}">${refL(t)}<div class="t1">${prioMark(t)}${esc(titleText(t))}</div><div class="meta">${meta.join('')}${ckMeta(t)}${tagsHtml(t)}</div>${linkRow(t,3)}${ckList(t)}</div>
-    <div class="ord"><button data-a="up" data-t="${t.id}" data-list="${opts.list}" title="${tr('Nach oben','Move up')}">${I.up()}</button><button data-a="down" data-t="${t.id}" data-list="${opts.list}" title="${tr('Nach unten','Move down')}">${I.down()}</button></div>
+    <div class="ord"><button class="edge" data-a="top" data-t="${t.id}" data-list="${opts.list}" title="${tr('Ganz nach oben','Move to top')}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h12M7 15l5-5 5 5"/></svg></button><button data-a="up" data-t="${t.id}" data-list="${opts.list}" title="${tr('Nach oben','Move up')}">${I.up()}</button><button data-a="down" data-t="${t.id}" data-list="${opts.list}" title="${tr('Nach unten','Move down')}">${I.down()}</button><button class="edge" data-a="bottom" data-t="${t.id}" data-list="${opts.list}" title="${tr('Ganz nach unten','Move to bottom')}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19h12M7 9l5 5 5-5"/></svg></button></div>
     <button class="qabl" data-a="to-ablage" data-t="${t.id}" title="${tr('In die Ablage','To backlog')}" aria-label="${tr('In die Ablage','To backlog')}">${I.box()}</button>
     <button class="icon ${run?'on':'play'}" data-a="${run?'stop':'play'}" data-t="${t.id}">${run?I.pause():I.play()}</button></div>`;
 }
@@ -2865,7 +2869,7 @@ document.addEventListener('click',e=>{
     case 'focus-done':if(S.running&&S.running.taskId===tid&&longRun(()=>completeTask(tid,true)))break;completeTask(tid,true);break;
     case 'reopen':if($('#te-form')){teSkip=true;closeModal();}reopenTask(tid);break;
     case 'later':{const t=T();if(!t)break;if(S.meta.focusPin===tid)delete S.meta.focusPin;if(S.running&&S.running.taskId===tid)stopTimer(true);t.date=t.date<tk?tk:t.date;t.order=nextOrder(tk);save();render();break;}
-    case 'up':case 'down':{const all=dayTasks(tk);const list=el.dataset.list==='all'?all:el.dataset.list==='o'?all.filter(t=>!isGoalTask(t)):all.filter(isGoalTask);moveInList(tid,a==='up'?-1:1,list);break;}
+    case 'up':case 'down':case 'top':case 'bottom':{const all=dayTasks(tk);const list=el.dataset.list==='all'?all:el.dataset.list==='o'?all.filter(t=>!isGoalTask(t)):all.filter(isGoalTask);if(a==='top'||a==='bottom')moveToEdge(tid,a==='top',list);else moveInList(tid,a==='up'?-1:1,list);break;}
     case 'del-task':askDelTask(tid,false);break;
     case 'del-task-ok':doDelTask(tid);break;
     case 'move':{const t=T();if(!t)break;const nk=shiftKey(t.date<tk?tk:t.date,+el.dataset.d);t.date=nk;t.order=nextOrder(nk);save();render();break;}
