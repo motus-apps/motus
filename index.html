@@ -1370,6 +1370,8 @@ html[data-theme=dark] .tag.c{color:color-mix(in srgb,var(--tc) 70%,#fff);backgro
 
 /* ganz nach oben/unten */
 .qitem .ord button.edge{height:15px;opacity:.55}.qitem .ord button.edge:hover{opacity:1}
+
+.donelog .d .tt[data-a]{cursor:pointer;border-radius:6px}.donelog .d .tt[data-a]:hover{text-decoration:underline;text-decoration-color:rgba(127,127,127,.5);text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -1716,7 +1718,7 @@ function viewToday(){
   const ds=done.reduce((a,t)=>a+(t.secs||0),0);
   h+=`<h2>${tr('Erledigt heute','Done today')}${infoTip('Hier sammelt sich alles, was du heute geschafft hast.','Everything you finish today collects here.')}</h2>${done.length?'<div class="card">':'<div class="donenone small">'+tr('Noch nichts erledigt.','Nothing done yet.')}`;
   if(!done.length);
-  else h+=`<div class="done-head"><span class="big">${done.length} ✓</span><span class="small">${ds>=60?fmtDur(ds)+tr(' erfasst',' tracked'):''}</span></div><div class="donelog" style="margin-top:6px">${done.map(t=>{const g=goal(t.goalId)||NONE();return `<div class="d ${t.id===lastDoneId?'pop':''}"><span class="chk done" style="width:20px;height:20px;border-radius:6px">${I.check(11)}</span><div class="tt">${esc(t.title)}</div><span class="dot" style="background:${g.color}"></span><span class="tm">${t.secs>=60?fmtShort(t.secs):''}</span><button class="icon xs" data-a="reopen" data-t="${t.id}" title="${tr('Wieder öffnen','Reopen')}">${I.undo()}</button></div>`;}).join('')}</div>`;
+  else h+=`<div class="done-head"><span class="big">${done.length} ✓</span><span class="small">${ds>=60?fmtDur(ds)+tr(' erfasst',' tracked'):''}</span></div><div class="donelog" style="margin-top:6px">${done.map(t=>{const g=goal(t.goalId)||NONE();return `<div class="d ${t.id===lastDoneId?'pop':''}"><span class="chk done" style="width:20px;height:20px;border-radius:6px">${I.check(11)}</span><div class="tt" data-a="edit-task" data-t="${t.id}" title="${tr('Öffnen','Open')}">${esc(t.title)}</div><span class="dot" style="background:${g.color}"></span><span class="tm">${taskSecs(t)>=60?fmtShort(taskSecs(t)):''}</span><button class="icon xs" data-a="reopen" data-t="${t.id}" title="${tr('Wieder öffnen','Reopen')}">${I.undo()}</button></div>`;}).join('')}</div>`;
   h+='</div>'+weekGoalBlock();
   return h;
 }
