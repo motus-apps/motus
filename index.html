@@ -1369,7 +1369,7 @@ html[data-theme=dark] .tag.c{color:color-mix(in srgb,var(--tc) 70%,#fff);backgro
 .ckplus{width:16px;text-align:center;color:var(--muted);font-weight:700}
 
 /* ganz nach oben/unten */
-.qitem .ord button.edge{height:15px;opacity:.55}.qitem .ord button.edge:hover{opacity:1}
+.qitem .ord{display:grid!important;grid-template-columns:auto auto;column-gap:0;row-gap:2px}.qitem .ord [data-a=top]{grid-area:1/1}.qitem .ord [data-a=up]{grid-area:1/2}.qitem .ord [data-a=down]{grid-area:2/2}.qitem .ord [data-a=bottom]{grid-area:2/1}.qitem .ord button.edge{opacity:.5}.qitem .ord button.edge:hover{opacity:1}
 
 .donelog .d .tt[data-a]{cursor:pointer;border-radius:6px}.donelog .d .tt[data-a]:hover{text-decoration:underline;text-decoration-color:rgba(127,127,127,.5);text-underline-offset:3px}
 </style>
